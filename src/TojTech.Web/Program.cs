@@ -56,6 +56,7 @@ builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddSingleton<FormTokens>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IDirectoryService, DirectoryService>();
@@ -84,6 +85,25 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/account/access-denied";
         options.SlidingExpiration = true;
         options.ExpireTimeSpan = TimeSpan.FromDays(14);
+
+        // Гость отправил форму (например, «В корзину»): после входа возвращаем его на страницу,
+        // с которой она отправлена, — адрес самой формы открыть в браузере нельзя
+        options.Events.OnRedirectToLogin = context =>
+        {
+            var request = context.Request;
+            if (HttpMethods.IsPost(request.Method))
+            {
+                var back = request.HasFormContentType ? request.Form["returnUrl"].ToString() : "";
+                if (!back.StartsWith('/') || back.StartsWith("//") || back.StartsWith("/\\"))
+                    back = "/";
+                context.Response.Redirect($"{options.LoginPath}?returnUrl={Uri.EscapeDataString(back)}");
+            }
+            else
+            {
+                context.Response.Redirect(context.RedirectUri);
+            }
+            return Task.CompletedTask;
+        };
 
         // При каждом запросе проверяем, что пользователь существует, не заблокирован и не менял пароль
         options.Events.OnValidatePrincipal = async context =>

@@ -56,6 +56,18 @@ public class OrderService : IOrderService
         if (errors.Count > 0)
             return ServiceResult<Order>.Failure(errors.ToArray());
 
+        // Защита от накрутки: много неподтверждённых заказов занимают весь склад
+        if (await _orders.CountNewByUserAsync(userId) >= _settings.MaxNewOrdersPerUser)
+            return ServiceResult<Order>.Failure(
+                Tr("У вас уже {0} неподтверждённых заказов. Дождитесь звонка магазина или отмените лишние.", _settings.MaxNewOrdersPerUser));
+
+        // Цена могла измениться, пока покупатель заполнял форму: показываем новую сумму и просим подтвердить
+        var itemsTotal = validLines.Sum(l => products[l.ProductId].Price * l.Quantity);
+        var total = itemsTotal + _settings.CalculateDelivery(itemsTotal);
+        if (form.ExpectedTotal != total)
+            return ServiceResult<Order>.Failure(
+                Tr("Сумма заказа изменилась: теперь {0}. Проверьте заказ и подтвердите ещё раз.", total.ToSomoni()));
+
         // 4. Формируем заказ; цену и название копируем в строку заказа
         var order = new Order
         {

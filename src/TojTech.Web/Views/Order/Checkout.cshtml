@@ -5,7 +5,14 @@
 }
 <h1 class="h3 mb-4">@Tr("Оформление заказа")</h1>
 
-<form asp-action="Checkout" method="post" novalidate>
+@foreach (var warning in cart.Warnings)
+{
+    <div class="alert alert-warning"><i class="bi bi-info-circle me-1"></i>@warning</div>
+}
+
+<form asp-action="Checkout" method="post" novalidate data-submit-once>
+    <input type="hidden" name="ExpectedTotal" value="@cart.Total.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+    <input type="hidden" name="FormToken" value="@Guid.NewGuid().ToString("N")" />
     <div class="row g-4">
         <div class="col-lg-7">
             <div class="tt-panel">
@@ -20,7 +27,7 @@
                     </div>
                     <div class="col-md-6">
                         <label asp-for="Phone" class="form-label"></label>
-                        <input asp-for="Phone" class="form-control" placeholder="+992 92 123 45 67" />
+                        <input asp-for="Phone" class="form-control" placeholder="@InputRules.PhoneExample" data-phone maxlength="25" autocomplete="tel" />
                         <span asp-validation-for="Phone" class="text-danger small"></span>
                     </div>
                 </div>

@@ -14,7 +14,7 @@ namespace TojTech.Web.Services;
 /// </summary>
 public class CartService : ICartService
 {
-    private const string SessionKey = "TojTech.Cart";
+    private const string SessionKeyPrefix = "TojTech.Cart.";
 
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IProductRepository _products;
@@ -27,12 +27,20 @@ public class CartService : ICartService
         _settings = settings.Value;
     }
 
-    private ISession Session =>
-        _httpContextAccessor.HttpContext?.Session
-        ?? throw new InvalidOperationException("Сессия недоступна вне HTTP-запроса.");
+    private HttpContext Context => _httpContextAccessor.HttpContext
+        ?? throw new InvalidOperationException("Корзина недоступна вне HTTP-запроса.");
+
+    private ISession Session => Context.Session;
+
+    /// <summary>У каждого пользователя своя корзина: следующий вошедший в этом браузере её не увидит.</summary>
+    private string SessionKey => SessionKeyPrefix + Context.User.GetUserId();
 
     public IReadOnlyList<CartLine> GetLines()
     {
+        // У гостя корзины нет
+        if (Context.User.Identity?.IsAuthenticated != true)
+            return new List<CartLine>();
+
         var json = Session.GetString(SessionKey);
         if (string.IsNullOrEmpty(json))
             return new List<CartLine>();
@@ -59,7 +67,8 @@ public class CartService : ICartService
     public async Task<string?> AddAsync(int productId, int quantity)
     {
         // Верхняя граница нужна и от переполнения: 1 + 2 147 483 647 даёт отрицательное число
-        quantity = Math.Clamp(quantity, 1, _settings.MaxQuantityPerItem);
+        var requested = Math.Max(quantity, 1);
+        quantity = Math.Min(requested, _settings.MaxQuantityPerItem);
 
         var product = await _products.GetByIdAsync(productId);
         if (product is null || !product.IsActive)
@@ -82,15 +91,19 @@ public class CartService : ICartService
             line.Quantity = newQuantity;
 
         Save(lines);
-        return null;
+        // Добавлено меньше, чем просили, — об этом нужно сказать
+        var added = newQuantity - current;
+        return added < requested ? Tr("Добавлено только {0} шт.: больше {1} шт. этого товара заказать нельзя.", added, limit) : null;
     }
 
-    public async Task UpdateAsync(int productId, int quantity)
+    /// <summary>Меняет количество. Возвращает пояснение, если оно уменьшено до остатка, иначе null.</summary>
+    public async Task<string?> UpdateAsync(int productId, int quantity)
     {
+        string? message = null;
         var lines = GetLines().ToList();
         var line = lines.FirstOrDefault(l => l.ProductId == productId);
         if (line is null)
-            return;
+            return null;
 
         if (quantity <= 0)
         {
@@ -103,10 +116,15 @@ public class CartService : ICartService
             if (limit <= 0)
                 lines.Remove(line);
             else
+            {
+                if (quantity > limit)
+                    message = Tr("Нельзя добавить больше {0} шт. этого товара.", limit);
                 line.Quantity = Math.Min(quantity, limit);
+            }
         }
 
         Save(lines);
+        return message;
     }
 
     public void Remove(int productId)
@@ -137,7 +155,7 @@ public class CartService : ICartService
             {
                 if (!products.TryGetValue(line.ProductId, out var product) || !product.IsActive || product.Stock <= 0)
                 {
-                    warnings.Add(product is null
+                    warnings.Add(product is null || !product.IsActive
                         ? Tr("Один из товаров больше не продаётся и удалён из корзины.")
                         : Tr("«{0}» закончился и удалён из корзины.", product.DisplayName));
                     lines.Remove(line);

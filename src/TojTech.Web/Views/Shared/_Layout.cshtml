@@ -22,7 +22,7 @@
             <span><i class="bi bi-geo-alt"></i> @TrContent(shop.Address)</span>
             <span class="d-flex align-items-center gap-3">
             <span class="d-none d-md-inline">
-                <a href="tel:@shop.Phone.Replace(" ", "")"><i class="bi bi-telephone"></i> @shop.Phone</a>
+                <a href="tel:+@(new string(shop.Phone.Where(char.IsDigit).ToArray()))"><i class="bi bi-telephone"></i> @shop.Phone</a>
                 <span class="mx-2">·</span>
                 <i class="bi bi-truck"></i> @Tr("Бесплатная доставка от {0}", shop.FreeDeliveryFrom.ToSomoni())
             </span>

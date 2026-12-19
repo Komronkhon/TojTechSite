@@ -25,9 +25,15 @@ public class AccountController : Controller
         _throttle = throttle;
     }
 
+    /// <summary>Вошедшему пользователю формы входа и регистрации не нужны.</summary>
+    private bool IsSignedIn => User.Identity?.IsAuthenticated == true;
+
+    private IActionResult GoTo(string? returnUrl) =>
+        Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl) : RedirectToAction("Index", "Home");
+
     [HttpGet("login")]
     public IActionResult Login(string? returnUrl = null) =>
-        View(new LoginViewModel { ReturnUrl = returnUrl });
+        IsSignedIn ? GoTo(returnUrl) : View(new LoginViewModel { ReturnUrl = returnUrl });
 
     [HttpPost("login"), ValidateAntiForgeryToken, EnableRateLimiting(SecurityExtensions.AuthPolicy)]
     public async Task<IActionResult> Login(LoginViewModel model)
@@ -61,7 +67,7 @@ public class AccountController : Controller
 
     [HttpGet("register")]
     public IActionResult Register(string? returnUrl = null) =>
-        View(new RegisterViewModel { ReturnUrl = returnUrl });
+        IsSignedIn ? GoTo(returnUrl) : View(new RegisterViewModel { ReturnUrl = returnUrl });
 
     [HttpPost("register"), ValidateAntiForgeryToken, EnableRateLimiting(SecurityExtensions.AuthPolicy)]
     public async Task<IActionResult> Register(RegisterViewModel model)
@@ -79,7 +85,7 @@ public class AccountController : Controller
 
         await SignInAsync(result.Value!, isPersistent: false);
         TempData["Success"] = Tr("Добро пожаловать в TojTech, {0}!", result.Value!.FullName);
-        return Url.IsLocalUrl(model.ReturnUrl) ? Redirect(model.ReturnUrl) : RedirectToAction("Index", "Home");
+        return GoTo(model.ReturnUrl);
     }
 
     [Authorize]

@@ -52,6 +52,7 @@ public class ProductService : IProductService
         var form = new ProductEditViewModel
         {
             Id = product.Id,
+            Version = product.Version,
             Name = product.Name,
             NameEn = product.NameEn,
             NameTg = product.NameTg,
@@ -153,6 +154,9 @@ public class ProductService : IProductService
         var product = await _products.GetByIdAsync(form.Id.Value);
         if (product is null)
             return ServiceResult.Failure(Tr("Товар не найден."));
+        // Иначе сохранение старой формы вернуло бы на склад уже проданные товары
+        if (form.Version != product.Version)
+            return ServiceResult.Failure(Tr("Товар изменился, пока форма была открыта (например, его купили). Откройте форму заново."));
 
         var errors = await ValidateAsync(form);
         if (errors.Count > 0)
@@ -160,12 +164,12 @@ public class ProductService : IProductService
 
         Map(form, product);
 
+        var oldImage = product.ImageUrl;
         if (form.Image is not null)
         {
             var saved = await _images.SaveAsync(form.Image);
             if (!saved.Succeeded)
                 return ServiceResult.Failure(saved.Errors.ToArray());
-            _images.Delete(product.ImageUrl);
             product.ImageUrl = saved.Value;
         }
 
@@ -175,8 +179,13 @@ public class ProductService : IProductService
         }
         catch (Exception ex) when (ex is ConcurrencyException or DuplicateException)
         {
+            if (form.Image is not null)
+                _images.Delete(product.ImageUrl);
             return ServiceResult.Failure(ex.Message);
         }
+        // Старую фотографию удаляем только после успешного сохранения
+        if (form.Image is not null)
+            _images.Delete(oldImage);
         return ServiceResult.Success();
     }
 

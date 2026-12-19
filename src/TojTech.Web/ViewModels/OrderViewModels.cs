@@ -16,8 +16,8 @@ public class CheckoutViewModel : IValidatableObject
 
     [Display(Name = "Телефон")]
     [Required(ErrorMessage = "Укажите номер телефона")]
-    [StringLength(30, ErrorMessage = "Введите номер в формате +992 XX XXX XX XX")]
-    [RegularExpression(InputRules.Phone, ErrorMessage = "Введите номер в формате +992 XX XXX XX XX")]
+    [StringLength(30, ErrorMessage = "Введите номер в формате +992(XX)XXX-XX-XX")]
+    [RegularExpression(InputRules.Phone, ErrorMessage = "Введите номер в формате +992(XX)XXX-XX-XX")]
     [DataType(DataType.PhoneNumber)]
     public string Phone { get; set; } = string.Empty;
 
@@ -39,6 +39,13 @@ public class CheckoutViewModel : IValidatableObject
     [Display(Name = "Способ оплаты")]
     [EnumDataType(typeof(PaymentMethod), ErrorMessage = "Выберите способ оплаты")]
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.CashOnDelivery;
+
+    /// <summary>Сумма, которую покупатель видел на странице: по другой цене заказ не оформляется.</summary>
+    public decimal ExpectedTotal { get; set; }
+
+    /// <summary>Одноразовая метка формы: защищает от двойного нажатия.</summary>
+    [Required, StringLength(64)]
+    public string FormToken { get; set; } = string.Empty;
 
     /// <summary>Содержимое корзины для правой колонки (не приходит из формы).</summary>
     public CartViewModel? Cart { get; set; }

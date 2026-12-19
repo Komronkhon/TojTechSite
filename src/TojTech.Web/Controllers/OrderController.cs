@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Common;
+using TojTech.Web.Security;
+using TojTech.Web.Models;
 using TojTech.Web.Services;
 using TojTech.Web.ViewModels;
 using static TojTech.Web.Localization.Translator;
@@ -15,12 +17,14 @@ public class OrderController : Controller
     private readonly ICartService _cart;
     private readonly IOrderService _orders;
     private readonly IAccountService _accounts;
+    private readonly FormTokens _tokens;
 
-    public OrderController(ICartService cart, IOrderService orders, IAccountService accounts)
+    public OrderController(ICartService cart, IOrderService orders, IAccountService accounts, FormTokens tokens)
     {
         _cart = cart;
         _orders = orders;
         _accounts = accounts;
+        _tokens = tokens;
     }
 
     [HttpGet("checkout")]
@@ -37,7 +41,7 @@ public class OrderController : Controller
         var model = new CheckoutViewModel
         {
             CustomerName = user?.FullName ?? string.Empty,
-            Phone = user?.Phone ?? string.Empty,
+            Phone = user?.Phone is { Length: > 0 } phone ? InputRules.NormalizePhone(phone) : string.Empty,
             Cart = cart
         };
         return View(model);
@@ -48,21 +52,48 @@ public class OrderController : Controller
     {
         if (!ModelState.IsValid)
         {
-            model.Cart = await _cart.GetCartAsync();
-            return View(model);
+            return await ShowFormAsync(model);
         }
 
-        var result = await _orders.PlaceOrderAsync(User.GetUserId(), model, _cart.GetLines());
+        var userId = User.GetUserId();
+        if (!_tokens.TryUse(userId, model.FormToken))
+        {
+            TempData["Success"] = Tr("Этот заказ уже оформлен.");
+            return RedirectToAction(nameof(My));
+        }
+
+        ServiceResult<Order> result;
+        try
+        {
+            result = await _orders.PlaceOrderAsync(userId, model, _cart.GetLines());
+        }
+        catch
+        {
+            _tokens.Release(userId, model.FormToken);
+            throw;
+        }
+
         if (!result.Succeeded)
         {
+            _tokens.Release(userId, model.FormToken);
             foreach (var error in result.Errors)
                 ModelState.AddModelError(string.Empty, error);
-            model.Cart = await _cart.GetCartAsync();
-            return View(model);
+            return await ShowFormAsync(model);
         }
 
         _cart.Clear();
         return RedirectToAction(nameof(Success), new { id = result.Value!.Id });
+    }
+
+    /// <summary>Показывает форму снова с ошибками и актуальной корзиной.</summary>
+    private async Task<IActionResult> ShowFormAsync(CheckoutViewModel model)
+    {
+        model.Cart = await _cart.GetCartAsync();
+        if (!model.Cart.IsEmpty)
+            return View(nameof(Checkout), model);
+
+        TempData["Error"] = Tr("Корзина пуста — добавьте товары, чтобы оформить заказ.");
+        return RedirectToAction("Index", "Cart");
     }
 
     [HttpGet("success/{id:int}")]

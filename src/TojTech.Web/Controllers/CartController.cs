@@ -1,10 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Services;
 using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Controllers;
 
-/// <summary>Корзина. Доступна без входа на сайт.</summary>
+/// <summary>Корзина. Только для вошедших пользователей.</summary>
+[Authorize]
 [Route("cart")]
 public class CartController : Controller
 {
@@ -30,7 +32,9 @@ public class CartController : Controller
     [HttpPost("update"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(int productId, int quantity)
     {
-        await _cart.UpdateAsync(productId, quantity);
+        var error = await _cart.UpdateAsync(productId, quantity);
+        if (error is not null)
+            TempData["Error"] = error;
         return RedirectToAction(nameof(Index));
     }
 

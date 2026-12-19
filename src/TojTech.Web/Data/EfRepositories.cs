@@ -176,6 +176,9 @@ public class EfOrderRepository : IOrderRepository
             ? _db.Orders.CountAsync(o => o.Status == status.Value)
             : _db.Orders.CountAsync();
 
+    public Task<int> CountNewByUserAsync(int userId) =>
+        _db.Orders.CountAsync(o => o.UserId == userId && o.Status == OrderStatus.New);
+
     public Task<decimal> GetRevenueAsync() =>
         _db.Orders.Where(o => o.Status != OrderStatus.Cancelled).SumAsync(o => o.Total);
 
@@ -221,11 +224,14 @@ public class EfUnitOfWork : IUnitOfWork
         }
         catch (DbUpdateConcurrencyException ex)
         {
+            // Несохранённые изменения забываем, иначе следующий запрос к базе вернёт устаревшие остатки
+            _db.ChangeTracker.Clear();
             throw new ConcurrencyException(Tr("Данные были изменены другим пользователем. Повторите действие."), ex);
         }
         catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
         {
             // Два одинаковых запроса пришли одновременно: второй отклонил уникальный индекс
+            _db.ChangeTracker.Clear();
             throw new DuplicateException(Tr("Такая запись уже существует."), ex);
         }
     }

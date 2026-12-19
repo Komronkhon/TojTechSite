@@ -44,8 +44,8 @@ public class RegisterViewModel : IValidatableObject
 
     [Display(Name = "Телефон")]
     [Required(ErrorMessage = "Укажите номер телефона")]
-    [StringLength(30, ErrorMessage = "Введите номер в формате +992 XX XXX XX XX")]
-    [RegularExpression(InputRules.Phone, ErrorMessage = "Введите номер в формате +992 XX XXX XX XX")]
+    [StringLength(30, ErrorMessage = "Введите номер в формате +992(XX)XXX-XX-XX")]
+    [RegularExpression(InputRules.Phone, ErrorMessage = "Введите номер в формате +992(XX)XXX-XX-XX")]
     [DataType(DataType.PhoneNumber)]
     public string Phone { get; set; } = string.Empty;
 

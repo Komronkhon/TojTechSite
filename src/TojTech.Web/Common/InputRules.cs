@@ -18,9 +18,12 @@ public static class InputRules
     public const string Email =
         @"^\s*[A-Za-z0-9_%+\-]+(?:\.[A-Za-z0-9_%+\-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}\s*$";
 
-    /// <summary>Номер Таджикистана: 9 цифр, можно с +992; девять одинаковых цифр не подходят.</summary>
+    /// <summary>Номер Таджикистана строго в виде +992(92)123-45-67; девять одинаковых цифр не подходят.</summary>
     public const string Phone =
-        @"^(?![\s(]*(?:\+?992[\s\-()]*)?([0-9])(?:[\s\-()]*\1){8}[\s\-()]*$)[\s(]*(?:\+?992[\s\-()]*)?(?:[0-9][\s\-()]*){9}$";
+        @"^\s*(?!\+992\(([0-9])\1\)\1{3}-\1{2}-\1{2}\s*$)\+992\([0-9]{2}\)[0-9]{3}-[0-9]{2}-[0-9]{2}\s*$";
+
+    /// <summary>Подсказка в пустом поле телефона.</summary>
+    public const string PhoneExample = "+992(92)123-45-67";
 
     /// <summary>Пароль: хотя бы одна буква и одна цифра (длина проверяется отдельно).</summary>
     public const string Password = @"^(?=.*[" + Letters + @"])(?=.*[0-9]).*$";
@@ -50,12 +53,12 @@ public static class InputRules
         string.IsNullOrEmpty(password) || password.Length < 8 ||
         CommonPasswords.Contains(password) || password.Distinct().Count() < 4;
 
-    /// <summary>Приводит номер к виду +992 92 123 45 67.</summary>
+    /// <summary>Приводит номер к виду +992(92)123-45-67.</summary>
     public static string NormalizePhone(string phone)
     {
         var digits = Regex.Replace(phone, "[^0-9]", "");
         if (digits.Length < 9) return phone.Trim();
         var d = digits[^9..];
-        return $"+992 {d[..2]} {d[2..5]} {d[5..7]} {d[7..]}";
+        return $"+992({d[..2]}){d[2..5]}-{d[5..7]}-{d[7..]}";
     }
 }

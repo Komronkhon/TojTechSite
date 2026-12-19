@@ -8,6 +8,9 @@ public class ProductEditViewModel
 {
     public int? Id { get; set; }
 
+    /// <summary>Версия товара на момент открытия формы: если его успели купить, сохранение отклоняется.</summary>
+    public uint Version { get; set; }
+
     [Display(Name = "Название на русском")]
     [Required(ErrorMessage = "Введите название товара на русском языке")]
     [StringLength(200, ErrorMessage = "Название не должно быть длиннее 200 символов")]

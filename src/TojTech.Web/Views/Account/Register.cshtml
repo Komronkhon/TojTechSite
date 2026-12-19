@@ -20,7 +20,7 @@
         </div>
         <div class="mb-3">
             <label asp-for="Phone" class="form-label"></label>
-            <input asp-for="Phone" class="form-control" placeholder="+992 92 123 45 67" autocomplete="tel" />
+            <input asp-for="Phone" class="form-control" placeholder="@InputRules.PhoneExample" data-phone maxlength="25" autocomplete="tel" />
             <span asp-validation-for="Phone" class="text-danger small"></span>
         </div>
         <div class="mb-3">

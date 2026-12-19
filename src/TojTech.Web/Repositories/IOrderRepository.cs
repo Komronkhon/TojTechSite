@@ -11,6 +11,7 @@ public interface IOrderRepository
     Task<PagedResult<Order>> GetPagedAsync(OrderStatus? status, int page, int pageSize);
     Task<List<Order>> GetRecentAsync(int count);
     Task<int> CountAsync(OrderStatus? status = null);
+    Task<int> CountNewByUserAsync(int userId);
     Task<decimal> GetRevenueAsync();
     void Add(Order order);
 }

@@ -151,6 +151,15 @@ public static class DataAccessExtensions
             "ALTER TABLE \"Products\" ADD COLUMN IF NOT EXISTS \"NameEn\" character varying(200) NULL; " +
             "ALTER TABLE \"Products\" ADD COLUMN IF NOT EXISTS \"NameTg\" character varying(200) NULL;");
 
+        // Телефоны, сохранённые в прежнем виде (+992 92 123 45 67), приводим к +992(92)123-45-67
+        foreach (var table in new[] { "Users", "Orders" })
+        {
+            var sql = $"UPDATE \"{table}\" SET \"Phone\" = regexp_replace(\"Phone\", " +
+                      "'^[+]992 ([0-9][0-9]) ([0-9][0-9][0-9]) ([0-9][0-9]) ([0-9][0-9])$', '+992(\\1)\\2-\\3-\\4') " +
+                      "WHERE \"Phone\" LIKE '+992 %'";
+            await db.Database.ExecuteSqlRawAsync(sql);
+        }
+
         if (!await db.Categories.AnyAsync())
         {
             var catalog = SeedData.Create();

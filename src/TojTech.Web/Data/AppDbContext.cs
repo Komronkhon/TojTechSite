@@ -64,6 +64,8 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Order>(entity =>
         {
             entity.HasIndex(o => o.CreatedAt);
+            // Два одновременных изменения статуса: второе не пройдёт, и товар не вернётся на склад дважды
+            entity.Property(o => o.Status).IsConcurrencyToken();
             entity.Property(o => o.Total).HasPrecision(12, 2);
             entity.Property(o => o.DeliveryCost).HasPrecision(12, 2);
 

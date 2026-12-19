@@ -12,6 +12,47 @@ document.querySelectorAll("[data-submit-on-change]").forEach(function (select) {
     select.addEventListener("change", function () { select.form.submit(); });
 });
 
+// Телефон всегда в виде +992(92)123-45-67: цифры вводит человек, остальное подставляется само
+document.querySelectorAll("input[data-phone]").forEach(function (input) {
+    function digits(text) {
+        var d = text.replace(/\D/g, "");
+        // Код страны убираем, если он набран явно (+992...) или номер вставлен целиком
+        if (d.indexOf("992") === 0 && (text.trim().charAt(0) === "+" || d.length > 9)) d = d.slice(3);
+        return d.slice(0, 9);
+    }
+    function format(d) {
+        var s = "+992(" + d.slice(0, 2);
+        if (d.length > 2) s += ")" + d.slice(2, 5);
+        if (d.length > 5) s += "-" + d.slice(5, 7);
+        if (d.length > 7) s += "-" + d.slice(7);
+        return s;
+    }
+    input.addEventListener("input", function () {
+        var before = digits(input.value.slice(0, input.selectionStart)).length;
+        var atEnd = input.selectionStart === input.value.length;
+        var d = digits(input.value);
+        input.value = format(d);
+        var pos = atEnd ? input.value.length : format(d.slice(0, before)).length;
+        input.setSelectionRange(pos, pos);
+    });
+    input.addEventListener("focus", function () {
+        if (!input.value) input.value = "+992(";
+    });
+    input.addEventListener("blur", function () {
+        if (!digits(input.value)) input.value = "";
+    });
+});
+
+// Повторное нажатие «Подтвердить заказ» не отправляет форму второй раз
+document.querySelectorAll("form[data-submit-once]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+        if (e.defaultPrevented || (window.jQuery && jQuery.fn.valid && !jQuery(form).valid())) return;
+        if (form.dataset.sent) { e.preventDefault(); return; }
+        form.dataset.sent = "1";
+        setTimeout(function () { delete form.dataset.sent; }, 10000);
+    });
+});
+
 // Предпросмотр загружаемого изображения товара в админ-панели
 var imageInput = document.getElementById("Image");
 if (imageInput) {
