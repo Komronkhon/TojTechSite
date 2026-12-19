@@ -1,0 +1,34 @@
+@using Microsoft.AspNetCore.WebUtilities
+@using Microsoft.Extensions.Primitives
+@model PaginationInfo
+@{
+    // Ссылка на другую страницу сохраняет все текущие параметры запроса (фильтры, сортировку)
+    string PageUrl(int page)
+    {
+        var query = Context.Request.Query
+            .Where(q => !string.Equals(q.Key, "page", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(q => q.Key, q => q.Value);
+        query["page"] = new StringValues(page.ToString());
+        return QueryHelpers.AddQueryString(Context.Request.Path, query);
+    }
+
+    var from = Math.Max(1, Model.Page - 2);
+    var to = Math.Min(Model.TotalPages, Model.Page + 2);
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Страницы" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="Назад">&laquo;</a>
+            </li>
+            @for (var p = from; p <= to; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" href="@PageUrl(p)">@p</a></li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="Вперёд">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}

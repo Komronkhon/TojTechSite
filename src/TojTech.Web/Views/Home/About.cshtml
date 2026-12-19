@@ -1,0 +1,41 @@
+@inject IOptions<ShopSettings> ShopOptions
+@{
+    ViewData["Title"] = "Доставка и оплата";
+    var shop = ShopOptions.Value;
+}
+<h1 class="h3 mb-4">О магазине, доставке и оплате</h1>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="tt-panel mb-4">
+            <h2 class="h5"><i class="bi bi-shop text-primary me-2"></i>О магазине TojTech</h2>
+            <p>TojTech — интернет-магазин бытовой и цифровой техники. Мы продаём только оригинальную продукцию с официальной гарантией производителя.</p>
+            <p class="small text-muted mb-0">Фотографии товаров: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, свободные лицензии (CC0, CC BY, CC BY-SA); авторы перечислены в файле <code>wwwroot/images/products/CREDITS.md</code>.</p>
+        </div>
+        <div class="tt-panel mb-4">
+            <h2 class="h5"><i class="bi bi-truck text-primary me-2"></i>Доставка</h2>
+            <ul class="mb-0">
+                <li>Доставка по Худжанду — в день заказа или на следующий день.</li>
+                <li>Доставка в другие города Таджикистана — от 1 до 3 рабочих дней.</li>
+                <li>Стоимость доставки — @shop.DeliveryCost.ToSomoni(); при заказе от @shop.FreeDeliveryFrom.ToSomoni() — бесплатно.</li>
+            </ul>
+        </div>
+        <div class="tt-panel">
+            <h2 class="h5"><i class="bi bi-credit-card text-primary me-2"></i>Оплата</h2>
+            <ul class="mb-0">
+                @foreach (var method in Enum.GetValues<PaymentMethod>())
+                {
+                    <li>@method.GetDisplayName()</li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="tt-panel">
+            <h2 class="h5">Контакты</h2>
+            <p class="mb-1"><i class="bi bi-telephone me-2"></i>@shop.Phone</p>
+            <p class="mb-1"><i class="bi bi-envelope me-2"></i>@shop.Email</p>
+            <p class="mb-1"><i class="bi bi-geo-alt me-2"></i>@shop.Address</p>
+            <p class="mb-0"><i class="bi bi-clock me-2"></i>Ежедневно 09:00–20:00</p>
+        </div>
+    </div>
+</div>

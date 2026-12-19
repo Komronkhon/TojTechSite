@@ -1,0 +1,51 @@
+@model PagedResult<Product>
+@{
+    ViewData["Title"] = "Товары";
+    var filter = (ProductFilter)ViewBag.Filter;
+    var categories = (List<Category>)ViewBag.Categories;
+}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input class="form-control" type="search" name="search" value="@filter.Search" placeholder="Название или артикул" />
+        <select class="form-select" name="category" data-submit-on-change>
+            <option value="">Все категории</option>
+            @foreach (var c in categories)
+            {
+                <option value="@c.Slug" selected="@(filter.Category == c.Slug)">@c.Name</option>
+            }
+        </select>
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+    </form>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i> Добавить товар</a>
+</div>
+<div class="table-card">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr><th></th><th>Название</th><th>Артикул</th><th>Категория</th><th class="text-end">Цена</th><th class="text-center">Остаток</th><th>Статус</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Items)
+            {
+                <tr class="@(p.IsActive ? "" : "text-muted")">
+                    <td><img class="tt-admin-thumb" src="@(p.ImageUrl ?? "/images/products/default.svg")" alt="" /></td>
+                    <td>@p.Name @if (p.IsFeatured) { <i class="bi bi-star-fill text-warning" title="На главной"></i> }<div class="small text-muted">@p.Brand?.Name</div></td>
+                    <td><code>@p.Sku</code></td>
+                    <td>@p.Category?.Name</td>
+                    <td class="text-end text-nowrap">@p.Price.ToSomoni()</td>
+                    <td class="text-center"><span class="badge @(p.Stock == 0 ? "bg-danger" : p.Stock <= 3 ? "bg-warning text-dark" : "bg-success")">@p.Stock</span></td>
+                    <td>@(p.IsActive ? "Активен" : "Скрыт")</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@p.Id" title="Изменить"><i class="bi bi-pencil"></i></a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@p.Id" title="Удалить"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+            }
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">Товары не найдены</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="small text-muted mt-2">Всего: @Model.TotalCount</div>
+<partial name="_Pagination" model="new PaginationInfo(Model.Page, Model.TotalPages)" />

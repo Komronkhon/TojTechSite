@@ -1,0 +1,31 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<div class="tt-auth-card">
+    <h1 class="h3 mb-1 text-center">Вход в TojTech</h1>
+    <p class="text-muted text-center mb-4">Войдите, чтобы оформлять заказы и следить за их статусом</p>
+    <form asp-action="Login" method="post" novalidate>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="username" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+        <button class="btn btn-primary w-100 btn-lg" type="submit">Войти</button>
+    </form>
+    <p class="text-center mt-3 mb-0">Нет аккаунта? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Зарегистрироваться</a></p>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

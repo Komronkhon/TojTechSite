@@ -1,0 +1,47 @@
+@model AdminOrderDetailsViewModel
+@{
+    var o = Model.Order;
+    ViewData["Title"] = $"Заказ {o.Number}";
+}
+<div class="row g-4">
+    <div class="col-xl-8">
+        <partial name="~/Views/Order/_OrderItems.cshtml" model="o" />
+    </div>
+    <div class="col-xl-4">
+        <div class="tt-panel mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted">Текущий статус</span>
+                <span class="badge tt-status tt-status-@o.Status fs-6">@o.Status.GetDisplayName()</span>
+            </div>
+            @if (Model.AllowedStatuses.Count > 0)
+            {
+                <div class="small text-muted mb-2">Перевести в статус:</div>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var status in Model.AllowedStatuses)
+                    {
+                        <form asp-action="ChangeStatus" method="post">
+                            <input type="hidden" name="id" value="@o.Id" />
+                            <input type="hidden" name="status" value="@status" />
+                            <button class="btn btn-sm @(status == OrderStatus.Cancelled ? "btn-outline-danger" : "btn-primary")" type="submit">@status.GetDisplayName()</button>
+                        </form>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="small text-muted">Заказ завершён, статус больше не меняется.</div>
+            }
+        </div>
+        <div class="tt-panel">
+            <h2 class="h6 text-muted">Дата</h2><p>@o.CreatedAt.ToLocalTj().ToString("dd.MM.yyyy HH:mm")</p>
+            <h2 class="h6 text-muted">Покупатель</h2><p>@o.CustomerName<br />@o.Phone<br /><span class="small text-muted">@o.User?.Email</span></p>
+            <h2 class="h6 text-muted">Адрес доставки</h2><p>г. @o.City, @o.Address</p>
+            <h2 class="h6 text-muted">Оплата</h2><p>@o.PaymentMethod.GetDisplayName()</p>
+            @if (!string.IsNullOrEmpty(o.Comment))
+            {
+                <h2 class="h6 text-muted">Комментарий</h2><p class="mb-0">@o.Comment</p>
+            }
+        </div>
+    </div>
+</div>
+<a class="btn btn-outline-secondary mt-3" asp-action="Index"><i class="bi bi-arrow-left me-1"></i> К списку заказов</a>

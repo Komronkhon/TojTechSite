@@ -1,0 +1,39 @@
+@* Небольшие улучшения интерфейса TojTech. Скрипт встроен в страницу, а не лежит отдельным файлом .js *@
+<script>
+// TojTech — небольшие улучшения интерфейса
+
+// Автоматическая отправка формы при изменении количества в корзине
+document.querySelectorAll("[data-autosubmit]").forEach(function (input) {
+    input.addEventListener("change", function () { input.form.submit(); });
+});
+
+// Автоматическая отправка формы фильтров при смене сортировки
+document.querySelectorAll("[data-submit-on-change]").forEach(function (select) {
+    select.addEventListener("change", function () { select.form.submit(); });
+});
+
+// Предпросмотр загружаемого изображения товара в админ-панели
+var imageInput = document.getElementById("Image");
+if (imageInput) {
+    imageInput.addEventListener("change", function () {
+        var preview = document.getElementById("imagePreview");
+        if (preview && imageInput.files && imageInput.files[0]) {
+            preview.src = URL.createObjectURL(imageInput.files[0]);
+        }
+    });
+}
+
+// Подтверждение опасных действий (кнопки с атрибутом data-confirm)
+document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+        if (!window.confirm(form.getAttribute("data-confirm"))) e.preventDefault();
+    });
+});
+
+// Скрываем уведомления через 5 секунд
+setTimeout(function () {
+    document.querySelectorAll(".alert-dismissible.auto-hide").forEach(function (el) {
+        bootstrap.Alert.getOrCreateInstance(el).close();
+    });
+}, 5000);
+</script>

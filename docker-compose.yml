@@ -1,0 +1,55 @@
+# TojTech: база данных + приложение + веб-сервер Caddy с автоматическим HTTPS
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tojtech
+      POSTGRES_USER: tojtech
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в файле .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"   # доступ к БД только с самого сервера
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tojtech -d tojtech"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=tojtech;Username=tojtech;Password=${POSTGRES_PASSWORD}"
+      Admin__Email: ${ADMIN_EMAIL:-admin@tojtech.tj}
+      Admin__Password: ${ADMIN_PASSWORD:?Укажите ADMIN_PASSWORD в файле .env}
+      DataProtection__KeysFolder: /keys
+    volumes:
+      - uploads:/app/wwwroot/uploads
+      - keys:/keys
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  uploads:
+  keys:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,8 @@
+@model int
+<a class="tt-header-link" asp-controller="Cart" asp-action="Index">
+    <i class="bi bi-cart3"></i>Корзина
+    @if (Model > 0)
+    {
+        <span class="badge rounded-pill bg-danger tt-cart-badge">@Model</span>
+    }
+</a>

@@ -1,0 +1,24 @@
+@model Order
+<div class="table-card mb-3">
+    <table class="table align-middle">
+        <thead class="table-light">
+            <tr><th>Товар</th><th class="text-end">Цена</th><th class="text-center">Кол-во</th><th class="text-end">Сумма</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td class="text-end text-nowrap">@item.UnitPrice.ToSomoni()</td>
+                    <td class="text-center">@item.Quantity</td>
+                    <td class="text-end text-nowrap fw-semibold">@item.LineTotal.ToSomoni()</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr><td colspan="3" class="text-end">Товары</td><td class="text-end text-nowrap">@Model.ItemsTotal.ToSomoni()</td></tr>
+            <tr><td colspan="3" class="text-end">Доставка</td><td class="text-end text-nowrap">@(Model.DeliveryCost == 0 ? "бесплатно" : Model.DeliveryCost.ToSomoni())</td></tr>
+            <tr class="fw-bold"><td colspan="3" class="text-end">Итого</td><td class="text-end text-nowrap">@Model.Total.ToSomoni()</td></tr>
+        </tfoot>
+    </table>
+</div>

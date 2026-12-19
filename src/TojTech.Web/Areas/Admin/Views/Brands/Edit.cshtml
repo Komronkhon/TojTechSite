@@ -1,0 +1,19 @@
+@model Brand
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Новый бренд" : $"Бренд: {Model.Name}";
+}
+<form asp-action="Save" method="post" class="tt-panel" style="max-width:520px" novalidate>
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Название</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Country" class="form-label">Страна</label>
+        <input asp-for="Country" class="form-control" />
+    </div>
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+</form>

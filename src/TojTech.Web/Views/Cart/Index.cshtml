@@ -1,0 +1,93 @@
+@model CartViewModel
+@inject IOptions<ShopSettings> ShopOptions
+@{
+    ViewData["Title"] = "Корзина";
+    var maxPerItem = ShopOptions.Value.MaxQuantityPerItem;
+}
+<h1 class="h3 mb-4">Корзина</h1>
+
+@foreach (var warning in Model.Warnings)
+{
+    <div class="alert alert-warning"><i class="bi bi-info-circle me-1"></i>@warning</div>
+}
+
+@if (Model.IsEmpty)
+{
+    <div class="tt-panel text-center py-5">
+        <i class="bi bi-cart-x display-3 text-muted"></i>
+        <h2 class="h5 mt-3">Ваша корзина пуста</h2>
+        <p class="text-muted">Загляните в каталог — там много интересного.</p>
+        <a class="btn btn-primary" href="/catalog">Перейти в каталог</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="table-card">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr><th>Товар</th><th class="text-center">Количество</th><th class="text-end">Сумма</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img class="tt-cart-img" src="@(item.ImageUrl ?? "/images/products/default.svg")" alt="" />
+                                        <div>
+                                            <a class="fw-semibold text-decoration-none text-dark" href="/product/@item.ProductId">@item.Name</a>
+                                            <div class="small text-muted">@item.UnitPrice.ToSomoni() за шт.</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <form asp-action="Update" method="post" class="d-inline">
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <input class="form-control form-control-sm tt-qty mx-auto" type="number" name="quantity" value="@item.Quantity"
+                                               min="1" max="@Math.Min(item.Stock, maxPerItem)" data-autosubmit aria-label="Количество" />
+                                    </form>
+                                </td>
+                                <td class="text-end fw-bold text-nowrap">@item.LineTotal.ToSomoni()</td>
+                                <td class="text-end">
+                                    <form asp-action="Remove" method="post">
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Удалить"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-between mt-3">
+                <a class="btn btn-outline-primary" href="/catalog"><i class="bi bi-arrow-left me-1"></i> Продолжить покупки</a>
+                <form asp-action="Clear" method="post">
+                    <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-x-lg me-1"></i> Очистить корзину</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="tt-summary">
+                <h2 class="h5 mb-3">Итого</h2>
+                <div class="d-flex justify-content-between mb-2"><span>Товары (@Model.TotalQuantity шт.)</span><span>@Model.ItemsTotal.ToSomoni()</span></div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Доставка</span>
+                    <span>@(Model.DeliveryCost == 0 ? "бесплатно" : Model.DeliveryCost.ToSomoni())</span>
+                </div>
+                @if (Model.LeftForFreeDelivery > 0)
+                {
+                    <div class="small text-muted mb-2">До бесплатной доставки осталось @Model.LeftForFreeDelivery.ToSomoni()</div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between fs-5 fw-bold mb-3"><span>К оплате</span><span>@Model.Total.ToSomoni()</span></div>
+                <a class="btn btn-primary btn-lg w-100" asp-controller="Order" asp-action="Checkout">Оформить заказ</a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <p class="small text-muted mt-2 mb-0">Для оформления заказа нужно войти или зарегистрироваться.</p>
+                }
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,55 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => controller == name ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Админ-панель TojTech</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="d-lg-flex">
+        <nav class="tt-admin-sidebar p-3">
+            <a class="tt-logo d-flex align-items-center text-white mb-4" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <img src="~/images/logo.svg" alt="" />Toj<span>Tech</span>
+            </a>
+            <div class="small text-uppercase text-secondary mb-2">Управление</div>
+            <ul class="nav flex-column mb-4">
+                <li><a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Панель</a></li>
+                <li><a class="nav-link @Active("Orders")" asp-area="Admin" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i>Заказы</a></li>
+                <li><a class="nav-link @Active("Products")" asp-area="Admin" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam"></i>Товары</a></li>
+                <li><a class="nav-link @Active("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i>Категории</a></li>
+                <li><a class="nav-link @Active("Brands")" asp-area="Admin" asp-controller="Brands" asp-action="Index"><i class="bi bi-award"></i>Бренды</a></li>
+                <li><a class="nav-link @Active("Users")" asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i>Пользователи</a></li>
+            </ul>
+            <div class="small text-uppercase text-secondary mb-2">Сайт</div>
+            <ul class="nav flex-column">
+                <li><a class="nav-link" href="/" target="_blank"><i class="bi bi-shop"></i>Открыть магазин</a></li>
+                <li>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="nav-link btn btn-link text-start w-100" type="submit"><i class="bi bi-box-arrow-right"></i>Выйти</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+        <main class="flex-grow-1 p-4" style="min-width:0; flex-basis:0">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+                <span class="text-muted small"><i class="bi bi-person-circle me-1"></i>@User.Identity?.Name</span>
+            </div>
+            <partial name="_Alerts" />
+            @RenderBody()
+        </main>
+    </div>
+    @* Скрипты Bootstrap — с CDN jsDelivr; integrity не даст выполнить изменённый файл *@
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <partial name="_SiteScript" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
