@@ -1,18 +1,18 @@
 @model Product
 @{
-    ViewData["Title"] = "Удаление товара";
+    ViewData["Title"] = Tr("Удаление товара");
 }
 <div class="tt-panel" style="max-width:640px">
     <div class="d-flex gap-3 align-items-center mb-3">
         <img class="tt-cart-img" src="@(Model.ImageUrl ?? "/images/products/default.svg")" alt="" />
         <div>
             <h2 class="h5 mb-0">@Model.Name</h2>
-            <div class="text-muted small">Артикул @Model.Sku · @Model.Price.ToSomoni() · остаток @Model.Stock шт.</div>
+            <div class="text-muted small">@Tr("Артикул {0} · {1} · остаток {2} шт.", Model.Sku, Model.Price.ToSomoni(), Model.Stock)</div>
         </div>
     </div>
-    <p>Удалить этот товар? Если товар уже покупали, он не удалится, а будет скрыт из каталога, чтобы сохранить историю заказов.</p>
+    <p>@Tr("Удалить этот товар? Если товар уже покупали, он не удалится, а будет скрыт из каталога, чтобы сохранить историю заказов.")</p>
     <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
-        <button class="btn btn-danger" type="submit"><i class="bi bi-trash me-1"></i> Удалить</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+        <button class="btn btn-danger" type="submit"><i class="bi bi-trash me-1"></i> @Tr("Удалить")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@Tr("Отмена")</a>
     </form>
 </div>

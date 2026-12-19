@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using TojTech.Web.Common;
 using TojTech.Web.Repositories;
 using TojTech.Web.ViewModels;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Services;
 
@@ -62,9 +63,9 @@ public class CartService : ICartService
 
         var product = await _products.GetByIdAsync(productId);
         if (product is null || !product.IsActive)
-            return "Товар не найден.";
+            return Tr("Товар не найден.");
         if (product.Stock <= 0)
-            return "Товара нет в наличии.";
+            return Tr("Товара нет в наличии.");
 
         var lines = GetLines().ToList();
         var line = lines.FirstOrDefault(l => l.ProductId == productId);
@@ -72,7 +73,7 @@ public class CartService : ICartService
         var limit = Math.Min(product.Stock, _settings.MaxQuantityPerItem);
 
         if (current >= limit)
-            return $"Нельзя добавить больше {limit} шт. этого товара.";
+            return Tr("Нельзя добавить больше {0} шт. этого товара.", limit);
 
         var newQuantity = Math.Min(current + quantity, limit);
         if (line is null)
@@ -137,8 +138,8 @@ public class CartService : ICartService
                 if (!products.TryGetValue(line.ProductId, out var product) || !product.IsActive || product.Stock <= 0)
                 {
                     warnings.Add(product is null
-                        ? "Один из товаров больше не продаётся и удалён из корзины."
-                        : $"«{product.Name}» закончился и удалён из корзины.");
+                        ? Tr("Один из товаров больше не продаётся и удалён из корзины.")
+                        : Tr("«{0}» закончился и удалён из корзины.", product.DisplayName));
                     lines.Remove(line);
                     changed = true;
                     continue;
@@ -147,7 +148,7 @@ public class CartService : ICartService
                 var limit = Math.Min(product.Stock, _settings.MaxQuantityPerItem);
                 if (line.Quantity > limit)
                 {
-                    warnings.Add($"Количество «{product.Name}» уменьшено до {limit} шт. (остаток на складе).");
+                    warnings.Add(Tr("Количество «{0}» уменьшено до {1} шт. (остаток на складе).", product.DisplayName, limit));
                     line.Quantity = limit;
                     changed = true;
                 }
@@ -155,7 +156,7 @@ public class CartService : ICartService
                 items.Add(new CartItemViewModel
                 {
                     ProductId = product.Id,
-                    Name = product.Name,
+                    Name = product.DisplayName,
                     ImageUrl = product.ImageUrl,
                     UnitPrice = product.Price,
                     Quantity = line.Quantity,

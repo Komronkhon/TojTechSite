@@ -8,10 +8,18 @@ public class ProductEditViewModel
 {
     public int? Id { get; set; }
 
-    [Display(Name = "Название")]
-    [Required(ErrorMessage = "Введите название товара")]
+    [Display(Name = "Название на русском")]
+    [Required(ErrorMessage = "Введите название товара на русском языке")]
     [StringLength(200)]
     public string Name { get; set; } = string.Empty;
+
+    [Display(Name = "Название на английском")]
+    [StringLength(200)]
+    public string? NameEn { get; set; }
+
+    [Display(Name = "Название на таджикском")]
+    [StringLength(200)]
+    public string? NameTg { get; set; }
 
     [Display(Name = "Артикул")]
     [Required(ErrorMessage = "Введите артикул")]

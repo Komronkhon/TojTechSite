@@ -5,6 +5,7 @@ using TojTech.Web.Common;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
 using TojTech.Web.ViewModels;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Services;
 
@@ -31,7 +32,7 @@ public class AccountService : IAccountService
     {
         var email = NormalizeEmail(form.Email);
         if (await _users.EmailExistsAsync(email))
-            return ServiceResult<User>.Failure("Пользователь с таким e-mail уже зарегистрирован.");
+            return ServiceResult<User>.Failure(Tr("Пользователь с таким e-mail уже зарегистрирован."));
 
         var user = new User
         {
@@ -54,7 +55,7 @@ public class AccountService : IAccountService
 
         // Одинаковое сообщение для «нет такого e-mail» и «неверный пароль»,
         // чтобы по ответу нельзя было подобрать список зарегистрированных адресов.
-        const string invalid = "Неверный e-mail или пароль.";
+        var invalid = Tr("Неверный e-mail или пароль.");
         if (user is null)
             return ServiceResult<User>.Failure(invalid);
 
@@ -63,7 +64,7 @@ public class AccountService : IAccountService
             return ServiceResult<User>.Failure(invalid);
 
         if (user.IsBlocked)
-            return ServiceResult<User>.Failure("Учётная запись заблокирована. Обратитесь в магазин.");
+            return ServiceResult<User>.Failure(Tr("Учётная запись заблокирована. Обратитесь в магазин."));
 
         if (check == PasswordVerificationResult.SuccessRehashNeeded)
         {
@@ -95,11 +96,11 @@ public class AccountService : IAccountService
     public async Task<ServiceResult> SetBlockedAsync(int userId, bool blocked, int currentAdminId)
     {
         if (userId == currentAdminId)
-            return ServiceResult.Failure("Нельзя заблокировать собственную учётную запись.");
+            return ServiceResult.Failure(Tr("Нельзя заблокировать собственную учётную запись."));
 
         var user = await _users.GetByIdAsync(userId);
         if (user is null)
-            return ServiceResult.Failure("Пользователь не найден.");
+            return ServiceResult.Failure(Tr("Пользователь не найден."));
 
         user.IsBlocked = blocked;
         await _unitOfWork.SaveChangesAsync();

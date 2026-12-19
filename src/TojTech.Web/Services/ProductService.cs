@@ -3,6 +3,7 @@ using TojTech.Web.Common;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
 using TojTech.Web.ViewModels;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Services;
 
@@ -52,6 +53,8 @@ public class ProductService : IProductService
         {
             Id = product.Id,
             Name = product.Name,
+            NameEn = product.NameEn,
+            NameTg = product.NameTg,
             Sku = product.Sku,
             CategoryId = product.CategoryId,
             BrandId = product.BrandId,
@@ -71,7 +74,7 @@ public class ProductService : IProductService
     public async Task FillListsAsync(ProductEditViewModel form)
     {
         form.Categories = (await _categories.GetAllAsync())
-            .Select(c => new SelectListItem(c.Name, c.Id.ToString(), c.Id == form.CategoryId));
+            .Select(c => new SelectListItem(TrContent(c.Name), c.Id.ToString(), c.Id == form.CategoryId));
         form.Brands = (await _brands.GetAllAsync())
             .Select(b => new SelectListItem(b.Name, b.Id.ToString(), b.Id == form.BrandId));
     }
@@ -80,19 +83,21 @@ public class ProductService : IProductService
     {
         var errors = new List<string>();
         if (await _categories.GetByIdAsync(form.CategoryId) is null)
-            errors.Add("Выбранная категория не существует.");
+            errors.Add(Tr("Выбранная категория не существует."));
         if (await _brands.GetByIdAsync(form.BrandId) is null)
-            errors.Add("Выбранный бренд не существует.");
+            errors.Add(Tr("Выбранный бренд не существует."));
         if (await _products.SkuExistsAsync(form.Sku.Trim().ToUpperInvariant(), form.Id))
-            errors.Add("Товар с таким артикулом уже существует.");
+            errors.Add(Tr("Товар с таким артикулом уже существует."));
         if (form.OldPrice.HasValue && form.OldPrice > 0 && form.OldPrice <= form.Price)
-            errors.Add("Старая цена должна быть больше текущей (или оставьте поле пустым).");
+            errors.Add(Tr("Старая цена должна быть больше текущей (или оставьте поле пустым)."));
         return errors;
     }
 
     private static void Map(ProductEditViewModel form, Product product)
     {
         product.Name = form.Name.Trim();
+        product.NameEn = string.IsNullOrWhiteSpace(form.NameEn) ? null : form.NameEn.Trim();
+        product.NameTg = string.IsNullOrWhiteSpace(form.NameTg) ? null : form.NameTg.Trim();
         product.Sku = form.Sku.Trim().ToUpperInvariant();
         product.CategoryId = form.CategoryId;
         product.BrandId = form.BrandId;
@@ -135,11 +140,11 @@ public class ProductService : IProductService
     public async Task<ServiceResult> UpdateAsync(ProductEditViewModel form)
     {
         if (form.Id is null)
-            return ServiceResult.Failure("Не указан товар.");
+            return ServiceResult.Failure(Tr("Не указан товар."));
 
         var product = await _products.GetByIdAsync(form.Id.Value);
         if (product is null)
-            return ServiceResult.Failure("Товар не найден.");
+            return ServiceResult.Failure(Tr("Товар не найден."));
 
         var errors = await ValidateAsync(form);
         if (errors.Count > 0)
@@ -177,18 +182,18 @@ public class ProductService : IProductService
     {
         var product = await _products.GetByIdAsync(id);
         if (product is null)
-            return ServiceResult<string>.Failure("Товар не найден.");
+            return ServiceResult<string>.Failure(Tr("Товар не найден."));
 
         if (await _products.HasOrdersAsync(id))
         {
             product.IsActive = false;
             await _unitOfWork.SaveChangesAsync();
-            return ServiceResult<string>.Success($"Товар «{product.Name}» есть в заказах, поэтому он скрыт из каталога, а не удалён.");
+            return ServiceResult<string>.Success(Tr("Товар «{0}» есть в заказах, поэтому он скрыт из каталога, а не удалён.", product.DisplayName));
         }
 
         _products.Remove(product);
         await _unitOfWork.SaveChangesAsync();
         _images.Delete(product.ImageUrl);
-        return ServiceResult<string>.Success($"Товар «{product.Name}» удалён.");
+        return ServiceResult<string>.Success(Tr("Товар «{0}» удалён.", product.DisplayName));
     }
 }

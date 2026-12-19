@@ -153,3 +153,12 @@ a { color: var(--tt-primary); }
     .row-cols-xl-7 > * { flex: 0 0 auto; width: 14.2857%; }
 }
 .breadcrumb a { text-decoration: none; }
+
+/* ---------- Переключатель языка (RU / TJ / EN) ---------- */
+.tt-lang { display: inline-flex; gap: 2px; background: rgba(255, 255, 255, .12); border-radius: 999px; padding: 2px; }
+.tt-lang a { color: inherit; text-decoration: none; font-weight: 600; font-size: .75rem; padding: 1px 8px; border-radius: 999px; opacity: .8; }
+.tt-lang a:hover { opacity: 1; }
+.tt-lang a.active { background: #fff; color: #4f46e5; opacity: 1; }
+.tt-lang-admin { background: #eef0f6; }
+.tt-lang-admin a { color: #4a4f6a; }
+.tt-lang-admin a.active { background: #4f46e5; color: #fff; }

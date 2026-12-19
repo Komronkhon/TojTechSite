@@ -19,6 +19,8 @@ public static class ProductQueryExtensions
             var term = filter.Search.ToLower();
             query = query.Where(p =>
                 p.Name.ToLower().Contains(term) ||
+                (p.NameEn != null && p.NameEn.ToLower().Contains(term)) ||
+                (p.NameTg != null && p.NameTg.ToLower().Contains(term)) ||
                 p.Sku.ToLower().Contains(term) ||
                 (p.Brand != null && p.Brand.Name.ToLower().Contains(term)));
         }

@@ -1,4 +1,5 @@
 using TojTech.Web.Common;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Services;
 
@@ -20,13 +21,13 @@ public class LocalImageStorage : IImageStorage
     public async Task<ServiceResult<string>> SaveAsync(IFormFile file)
     {
         if (file.Length == 0)
-            return ServiceResult<string>.Failure("Файл пустой.");
+            return ServiceResult<string>.Failure(Tr("Файл пустой."));
         if (file.Length > MaxBytes)
-            return ServiceResult<string>.Failure("Размер изображения не должен превышать 2 МБ.");
+            return ServiceResult<string>.Failure(Tr("Размер изображения не должен превышать 2 МБ."));
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!AllowedExtensions.Contains(extension))
-            return ServiceResult<string>.Failure("Допустимы только файлы JPG, PNG и WEBP.");
+            return ServiceResult<string>.Failure(Tr("Допустимы только файлы JPG, PNG и WEBP."));
 
         Directory.CreateDirectory(UploadsFolder);
         var fileName = $"{Guid.NewGuid():N}{extension}";

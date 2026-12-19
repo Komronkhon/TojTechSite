@@ -1,10 +1,10 @@
 @model LoginViewModel
 @{
-    ViewData["Title"] = "Вход";
+    ViewData["Title"] = Tr("Вход");
 }
 <div class="tt-auth-card">
-    <h1 class="h3 mb-1 text-center">Вход в TojTech</h1>
-    <p class="text-muted text-center mb-4">Войдите, чтобы оформлять заказы и следить за их статусом</p>
+    <h1 class="h3 mb-1 text-center">@Tr("Вход в TojTech")</h1>
+    <p class="text-muted text-center mb-4">@Tr("Войдите, чтобы оформлять заказы и следить за их статусом")</p>
     <form asp-action="Login" method="post" novalidate>
         <input type="hidden" asp-for="ReturnUrl" />
         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
@@ -22,9 +22,9 @@
             <input asp-for="RememberMe" class="form-check-input" />
             <label asp-for="RememberMe" class="form-check-label"></label>
         </div>
-        <button class="btn btn-primary w-100 btn-lg" type="submit">Войти</button>
+        <button class="btn btn-primary w-100 btn-lg" type="submit">@Tr("Войти")</button>
     </form>
-    <p class="text-center mt-3 mb-0">Нет аккаунта? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Зарегистрироваться</a></p>
+    <p class="text-center mt-3 mb-0">@Tr("Нет аккаунта?") <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">@Tr("Зарегистрироваться")</a></p>
 </div>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -8,14 +8,22 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using TojTech.Web.Common;
 using TojTech.Web.Data;
+using TojTech.Web.Localization;
+using Microsoft.Extensions.Localization;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
 using TojTech.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---------- 1. MVC и настройки магазина ----------
-builder.Services.AddControllersWithViews();
+// ---------- 1. MVC, языки сайта и настройки магазина ----------
+// Переводы (ru / en / tg) лежат в Localization/*.json; подписи полей и сообщения проверки
+// из атрибутов [Display], [Required] и т. п. переводятся через тот же словарь
+Translator.Load(Path.Combine(AppContext.BaseDirectory, "Localization"));
+builder.Services.AddSingleton<IStringLocalizerFactory, TranslatorStringLocalizerFactory>();
+builder.Services.AddControllersWithViews()
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(type));
 builder.Services.Configure<ShopSettings>(builder.Configuration.GetSection(ShopSettings.SectionName));
 
 // ---------- 2. Доступ к данным: EF Core + PostgreSQL, репозитории, Unit of Work ----------
@@ -101,6 +109,16 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     DefaultRequestCulture = new RequestCulture(russian),
     SupportedCultures = new[] { russian },
     SupportedUICultures = new[] { russian }
+});
+
+// Язык интерфейса: ?lang=en в адресе или выбор, сохранённый в cookie (по умолчанию — русский)
+app.Use((context, next) =>
+{
+    var requested = context.Request.Query["lang"].ToString();
+    Translator.Lang = !string.IsNullOrEmpty(requested)
+        ? requested
+        : context.Request.Cookies[Translator.CookieName] ?? Translator.DefaultLanguage;
+    return next(context);
 });
 
 if (!app.Environment.IsDevelopment())

@@ -1,0 +1,454 @@
+{
+ "Смартфоны": {
+  "en": "Smartphones",
+  "tg": "Смартфонҳо"
+ },
+ "Смартфоны ведущих брендов с официальной гарантией": {
+  "en": "Smartphones from leading brands with an official warranty",
+  "tg": "Смартфонҳои брендҳои пешсаф бо кафолати расмӣ"
+ },
+ "Ноутбуки": {
+  "en": "Laptops",
+  "tg": "Ноутбукҳо"
+ },
+ "Ноутбуки для учёбы, работы и игр": {
+  "en": "Laptops for study, work and gaming",
+  "tg": "Ноутбукҳо барои таҳсил, кор ва бозӣ"
+ },
+ "Телевизоры": {
+  "en": "TVs",
+  "tg": "Телевизорҳо"
+ },
+ "Smart TV, 4K и OLED телевизоры": {
+  "en": "Smart TV, 4K and OLED TVs",
+  "tg": "Телевизорҳои Smart TV, 4K ва OLED"
+ },
+ "Планшеты": {
+  "en": "Tablets",
+  "tg": "Планшетҳо"
+ },
+ "Планшеты для учёбы и развлечений": {
+  "en": "Tablets for study and entertainment",
+  "tg": "Планшетҳо барои таҳсил ва фароғат"
+ },
+ "Наушники и аудио": {
+  "en": "Headphones & audio",
+  "tg": "Гӯшмонакҳо ва аудио"
+ },
+ "Наушники, колонки и аудиотехника": {
+  "en": "Headphones, speakers and audio equipment",
+  "tg": "Гӯшмонакҳо, баландгӯякҳо ва аудиотехника"
+ },
+ "Умные часы": {
+  "en": "Smartwatches",
+  "tg": "Соатҳои ҳушманд"
+ },
+ "Смарт-часы и фитнес-браслеты": {
+  "en": "Smartwatches and fitness bands",
+  "tg": "Соатҳои ҳушманд ва фитнес-дастпонаҳо"
+ },
+ "Бытовая техника": {
+  "en": "Home appliances",
+  "tg": "Техникаи маишӣ"
+ },
+ "Крупная и мелкая бытовая техника для дома": {
+  "en": "Large and small home appliances",
+  "tg": "Техникаи калон ва хурди маишӣ барои хона"
+ },
+ "США": {
+  "en": "USA",
+  "tg": "ИМА"
+ },
+ "Южная Корея": {
+  "en": "South Korea",
+  "tg": "Кореяи Ҷанубӣ"
+ },
+ "Китай": {
+  "en": "China",
+  "tg": "Чин"
+ },
+ "Тайвань": {
+  "en": "Taiwan",
+  "tg": "Тайван"
+ },
+ "Япония": {
+  "en": "Japan",
+  "tg": "Ҷопон"
+ },
+ "Узбекистан": {
+  "en": "Uzbekistan",
+  "tg": "Ӯзбекистон"
+ },
+ "Холодильник Artel HD 455 RWENS": {
+  "en": "Artel HD 455 RWENS refrigerator",
+  "tg": "Яхдони Artel HD 455 RWENS"
+ },
+ "Стиральная машина LG F2V5HS0W 8 кг": {
+  "en": "LG F2V5HS0W 8 kg washing machine",
+  "tg": "Мошини ҷомашӯии LG F2V5HS0W 8 кг"
+ },
+ "Микроволновая печь Samsung MS23K3513AW": {
+  "en": "Samsung MS23K3513AW microwave oven",
+  "tg": "Печи микроволновии Samsung MS23K3513AW"
+ },
+ "Робот-пылесос Xiaomi Robot Vacuum S10": {
+  "en": "Xiaomi Robot Vacuum S10 robot vacuum",
+  "tg": "Робот-чангкашаки Xiaomi Robot Vacuum S10"
+ },
+ "Флагманский смартфон Apple с титановым корпусом, процессором A18 Pro и системой из трёх камер.": {
+  "en": "Apple's flagship smartphone with a titanium body, the A18 Pro chip and a triple-camera system.",
+  "tg": "Смартфони флагмании Apple бо корпуси титанӣ, протсессори A18 Pro ва системаи се камера."
+ },
+ "iPhone 16 с кнопкой «Камера», процессором A18 и ярким дисплеем.": {
+  "en": "iPhone 16 with the Camera Control button, the A18 chip and a bright display.",
+  "tg": "iPhone 16 бо тугмаи «Камера», протсессори A18 ва дисплейи равшан."
+ },
+ "Флагман Samsung со стилусом S Pen, камерой 200 Мп и функциями Galaxy AI.": {
+  "en": "Samsung's flagship with the S Pen stylus, a 200 MP camera and Galaxy AI features.",
+  "tg": "Флагмани Samsung бо қалами S Pen, камераи 200 Мп ва имкониятҳои Galaxy AI."
+ },
+ "Сбалансированный смартфон среднего класса с AMOLED-экраном и защитой IP67.": {
+  "en": "A well-balanced mid-range smartphone with an AMOLED display and IP67 protection.",
+  "tg": "Смартфони мутавозини синфи миёна бо экрани AMOLED ва муҳофизати IP67."
+ },
+ "Популярный смартфон с камерой 200 Мп и быстрой зарядкой 45 Вт.": {
+  "en": "A popular smartphone with a 200 MP camera and 45 W fast charging.",
+  "tg": "Смартфони маъмул бо камераи 200 Мп ва пуркунии зуди 45 Вт."
+ },
+ "Компактный флагман с оптикой Leica и процессором Snapdragon 8 Elite.": {
+  "en": "A compact flagship with Leica optics and the Snapdragon 8 Elite chip.",
+  "tg": "Флагмани ихчам бо оптикаи Leica ва протсессори Snapdragon 8 Elite."
+ },
+ "Стильный смартфон с фронтальной камерой 60 Мп для селфи.": {
+  "en": "A stylish smartphone with a 60 MP front camera for selfies.",
+  "tg": "Смартфони зебо бо камераи пеши 60 Мп барои селфи."
+ },
+ "Тонкий и лёгкий ноутбук на чипе Apple M4 с автономностью до 18 часов.": {
+  "en": "A thin and light laptop with the Apple M4 chip and up to 18 hours of battery life.",
+  "tg": "Ноутбуки борик ва сабук бо чипи Apple M4 ва то 18 соат кори мустақил."
+ },
+ "Универсальный ноутбук для учёбы и офиса в алюминиевом корпусе.": {
+  "en": "A versatile laptop for study and office work in an aluminium body.",
+  "tg": "Ноутбуки универсалӣ барои таҳсил ва идора дар корпуси алюминӣ."
+ },
+ "Игровой ноутбук с видеокартой GeForce RTX 4060 и экраном 144 Гц.": {
+  "en": "A gaming laptop with a GeForce RTX 4060 graphics card and a 144 Hz screen.",
+  "tg": "Ноутбуки бозӣ бо видеокартаи GeForce RTX 4060 ва экрани 144 Гц."
+ },
+ "Надёжный ноутбук для повседневных задач и учёбы.": {
+  "en": "A reliable laptop for everyday tasks and study.",
+  "tg": "Ноутбуки боэътимод барои корҳои ҳаррӯза ва таҳсил."
+ },
+ "Ноутбук с большим 16-дюймовым экраном и металлическим корпусом.": {
+  "en": "A laptop with a large 16-inch screen and a metal body.",
+  "tg": "Ноутбук бо экрани калони 16-дюймӣ ва корпуси металлӣ."
+ },
+ "4K-телевизор с процессором Crystal 4K и платформой Smart TV Tizen.": {
+  "en": "A 4K TV with the Crystal 4K processor and the Tizen Smart TV platform.",
+  "tg": "Телевизори 4K бо протсессори Crystal 4K ва платформаи Smart TV Tizen."
+ },
+ "OLED-телевизор с идеальным чёрным цветом и частотой 144 Гц для игр.": {
+  "en": "An OLED TV with perfect blacks and a 144 Hz refresh rate for gaming.",
+  "tg": "Телевизори OLED бо ранги сиёҳи комил ва басомади 144 Гц барои бозӣ."
+ },
+ "Доступный 4K-телевизор с Google TV и тонкими рамками.": {
+  "en": "An affordable 4K TV with Google TV and slim bezels.",
+  "tg": "Телевизори дастраси 4K бо Google TV ва ҳошияҳои борик."
+ },
+ "Телевизор Full HD с Android TV — оптимальный выбор для кухни или спальни.": {
+  "en": "A Full HD TV with Android TV — a great choice for the kitchen or bedroom.",
+  "tg": "Телевизори Full HD бо Android TV — интихоби беҳтарин барои ошхона ё хонаи хоб."
+ },
+ "Мощный и лёгкий планшет с чипом M3 и поддержкой Apple Pencil Pro.": {
+  "en": "A powerful and light tablet with the M3 chip and Apple Pencil Pro support.",
+  "tg": "Планшети пурқувват ва сабук бо чипи M3 ва дастгирии Apple Pencil Pro."
+ },
+ "Планшет со стилусом S Pen в комплекте и защитой IP68.": {
+  "en": "A tablet with an S Pen stylus included and IP68 protection.",
+  "tg": "Планшет бо қалами S Pen дар маҷмӯа ва муҳофизати IP68."
+ },
+ "Планшет с экраном 3,2K и частотой 144 Гц.": {
+  "en": "A tablet with a 3.2K screen and a 144 Hz refresh rate.",
+  "tg": "Планшет бо экрани 3,2K ва басомади 144 Гц."
+ },
+ "Беспроводные наушники с активным шумоподавлением и адаптивным звуком.": {
+  "en": "Wireless earbuds with active noise cancellation and adaptive audio.",
+  "tg": "Гӯшмонакҳои бесим бо коҳиши фаъоли садо ва садои мутобиқшаванда."
+ },
+ "Полноразмерные наушники с лучшим в классе шумоподавлением.": {
+  "en": "Over-ear headphones with best-in-class noise cancellation.",
+  "tg": "Гӯшмонакҳои пурраандоза бо беҳтарин коҳиши садо дар синфи худ."
+ },
+ "Портативная колонка с защитой IP67 и функцией Powerbank.": {
+  "en": "A portable speaker with IP67 protection and a power bank function.",
+  "tg": "Баландгӯяки сайёр бо муҳофизати IP67 ва функсияи Powerbank."
+ },
+ "Наушники с интеллектуальным шумоподавлением и Hi-Fi звуком.": {
+  "en": "Earbuds with smart noise cancellation and Hi-Fi sound.",
+  "tg": "Гӯшмонакҳо бо коҳиши зеҳнии садо ва садои Hi-Fi."
+ },
+ "Самые тонкие Apple Watch с большим экраном и датчиком сна.": {
+  "en": "The thinnest Apple Watch with a large screen and sleep tracking.",
+  "tg": "Тунуктарин Apple Watch бо экрани калон ва датчики хоб."
+ },
+ "Смарт-часы с анализом сна, тренировок и Galaxy AI.": {
+  "en": "A smartwatch with sleep and workout tracking and Galaxy AI.",
+  "tg": "Соати ҳушманд бо таҳлили хоб, машқҳо ва Galaxy AI."
+ },
+ "Фитнес-браслет с AMOLED-экраном и автономностью до 21 дня.": {
+  "en": "A fitness band with an AMOLED screen and up to 21 days of battery life.",
+  "tg": "Фитнес-дастпона бо экрани AMOLED ва то 21 рӯз кори мустақил."
+ },
+ "Двухкамерный холодильник с системой No Frost, объём 350 л.": {
+  "en": "A two-compartment No Frost refrigerator with a 350 L capacity.",
+  "tg": "Яхдони дукамерагӣ бо системаи No Frost, ҳаҷмаш 350 л."
+ },
+ "Стиральная машина с прямым приводом и паровой обработкой.": {
+  "en": "A washing machine with direct drive and steam treatment.",
+  "tg": "Мошини ҷомашӯӣ бо гардонандаи мустақим ва коркарди буғӣ."
+ },
+ "Микроволновка объёмом 23 л с керамической эмалью внутри.": {
+  "en": "A 23 L microwave with a ceramic enamel interior.",
+  "tg": "Печи микроволновии 23-литра бо сирчи сафолӣ дар дохил."
+ },
+ "Робот-пылесос с влажной уборкой и лазерной навигацией.": {
+  "en": "A robot vacuum with wet mopping and laser navigation.",
+  "tg": "Робот-чангкашак бо тозакунии тар ва навигатсияи лазерӣ."
+ },
+ "Экран": {
+  "en": "Screen",
+  "tg": "Экран"
+ },
+ "Процессор": {
+  "en": "Processor",
+  "tg": "Протсессор"
+ },
+ "Память": {
+  "en": "Storage",
+  "tg": "Хотира"
+ },
+ "Камера": {
+  "en": "Camera",
+  "tg": "Камера"
+ },
+ "Аккумулятор": {
+  "en": "Battery",
+  "tg": "Аккумулятор"
+ },
+ "ОС": {
+  "en": "OS",
+  "tg": "ОС"
+ },
+ "ОЗУ": {
+  "en": "RAM",
+  "tg": "Хотираи фаврӣ"
+ },
+ "Накопитель": {
+  "en": "Drive",
+  "tg": "Захирагоҳ"
+ },
+ "Вес": {
+  "en": "Weight",
+  "tg": "Вазн"
+ },
+ "Видеокарта": {
+  "en": "Graphics card",
+  "tg": "Видеокарта"
+ },
+ "Диагональ": {
+  "en": "Screen size",
+  "tg": "Диагонал"
+ },
+ "Разрешение": {
+  "en": "Resolution",
+  "tg": "Ҳалнокӣ"
+ },
+ "Матрица": {
+  "en": "Panel",
+  "tg": "Матритса"
+ },
+ "Частота": {
+  "en": "Refresh rate",
+  "tg": "Басомад"
+ },
+ "Звук": {
+  "en": "Sound",
+  "tg": "Садо"
+ },
+ "Тип": {
+  "en": "Type",
+  "tg": "Навъ"
+ },
+ "Шумоподавление": {
+  "en": "Noise cancellation",
+  "tg": "Коҳиши садо"
+ },
+ "Автономность": {
+  "en": "Battery life",
+  "tg": "Кори мустақил"
+ },
+ "Разъём": {
+  "en": "Port",
+  "tg": "Пайвасткунак"
+ },
+ "Подключение": {
+  "en": "Connection",
+  "tg": "Пайвастшавӣ"
+ },
+ "Мощность": {
+  "en": "Power",
+  "tg": "Тавоно"
+ },
+ "Защита": {
+  "en": "Protection",
+  "tg": "Муҳофизат"
+ },
+ "Датчики": {
+  "en": "Sensors",
+  "tg": "Датчикҳо"
+ },
+ "Объём": {
+  "en": "Capacity",
+  "tg": "Ҳаҷм"
+ },
+ "Система": {
+  "en": "System",
+  "tg": "Система"
+ },
+ "Класс энергопотребления": {
+  "en": "Energy class",
+  "tg": "Синфи истеъмоли энергия"
+ },
+ "Загрузка": {
+  "en": "Load",
+  "tg": "Боркунӣ"
+ },
+ "Отжим": {
+  "en": "Spin",
+  "tg": "Фушурдан"
+ },
+ "Привод": {
+  "en": "Drive",
+  "tg": "Гардонанда"
+ },
+ "Управление": {
+  "en": "Controls",
+  "tg": "Идоракунӣ"
+ },
+ "Навигация": {
+  "en": "Navigation",
+  "tg": "Навигатсия"
+ },
+ "Всасывание": {
+  "en": "Suction",
+  "tg": "Кашиш"
+ },
+ "Уборка": {
+  "en": "Cleaning",
+  "tg": "Тозакунӣ"
+ },
+ "до 27 ч видео": {
+  "en": "up to 27 h of video",
+  "tg": "то 27 соат видео"
+ },
+ "TWS, внутриканальные": {
+  "en": "TWS, in-ear",
+  "tg": "TWS, дохилигӯшӣ"
+ },
+ "активное": {
+  "en": "active",
+  "tg": "фаъол"
+ },
+ "до 30 ч с кейсом": {
+  "en": "up to 30 h with the case",
+  "tg": "то 30 соат бо қуттӣ"
+ },
+ "полноразмерные": {
+  "en": "over-ear",
+  "tg": "пурраандоза"
+ },
+ "до 30 ч": {
+  "en": "up to 30 h",
+  "tg": "то 30 соат"
+ },
+ "до 20 ч": {
+  "en": "up to 20 h",
+  "tg": "то 20 соат"
+ },
+ "до 26 ч с кейсом": {
+  "en": "up to 26 h with the case",
+  "tg": "то 26 соат бо қуттӣ"
+ },
+ "ЭКГ, пульс, SpO2": {
+  "en": "ECG, heart rate, SpO2",
+  "tg": "ЭКГ, набз, SpO2"
+ },
+ "до 21 дня": {
+  "en": "up to 21 days",
+  "tg": "то 21 рӯз"
+ },
+ "1200 об/мин": {
+  "en": "1200 rpm",
+  "tg": "1200 гардиш/дақ"
+ },
+ "прямой (Inverter Direct Drive)": {
+  "en": "direct (Inverter Direct Drive)",
+  "tg": "мустақим (Inverter Direct Drive)"
+ },
+ "сенсорное": {
+  "en": "touch",
+  "tg": "сенсорӣ"
+ },
+ "LDS (лазерная)": {
+  "en": "LDS (laser)",
+  "tg": "LDS (лазерӣ)"
+ },
+ "сухая и влажная": {
+  "en": "dry and wet",
+  "tg": "хушк ва тар"
+ },
+ "Худжанд": {
+  "en": "Khujand",
+  "tg": "Хуҷанд"
+ },
+ "Душанбе": {
+  "en": "Dushanbe",
+  "tg": "Душанбе"
+ },
+ "Бохтар": {
+  "en": "Bokhtar",
+  "tg": "Бохтар"
+ },
+ "Куляб": {
+  "en": "Kulob",
+  "tg": "Кӯлоб"
+ },
+ "Истаравшан": {
+  "en": "Istaravshan",
+  "tg": "Истаравшан"
+ },
+ "Пенджикент": {
+  "en": "Panjakent",
+  "tg": "Панҷакент"
+ },
+ "Исфара": {
+  "en": "Isfara",
+  "tg": "Исфара"
+ },
+ "Канибадам": {
+  "en": "Konibodom",
+  "tg": "Конибодом"
+ },
+ "Турсунзаде": {
+  "en": "Tursunzoda",
+  "tg": "Турсунзода"
+ },
+ "Хорог": {
+  "en": "Khorog",
+  "tg": "Хоруғ"
+ },
+ "г. Худжанд, ул. Ленина, 1": {
+  "en": "1 Lenin St., Khujand",
+  "tg": "ш. Хуҷанд, кӯч. Ленин, 1"
+ }
+}

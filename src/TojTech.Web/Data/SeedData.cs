@@ -9,10 +9,21 @@ namespace TojTech.Web.Data;
 /// </summary>
 public static class SeedData
 {
-    public record Catalog(List<Category> Categories, List<Brand> Brands, List<Product> Products);
+    public record Catalog(List<Category> Categories, List<Brand> Brands, List<Product> Products,
+        Dictionary<string, (decimal Price, decimal? OldPrice)> OriginalPrices);
 
     /// <summary>Путь к фотографии товара из начального каталога (файл назван по артикулу).</summary>
     public static string PhotoUrl(string sku) => $"/images/products/{sku.ToLowerInvariant()}.jpg";
+
+    /// <summary>Цены начального каталога снижены на 20 % (декабрь 2026).</summary>
+    public const decimal PriceFactor = 0.8m;
+
+    /// <summary>Новая цена: −20 % с округлением вниз до целых сомони (14 999 → 11 999).</summary>
+    public static decimal Reduce(decimal price) => decimal.Floor(price * PriceFactor);
+
+    /// <summary>Прежние цены товаров по артикулу — по ним обновляются уже заполненные базы.</summary>
+    public static IReadOnlyDictionary<string, (decimal Price, decimal? OldPrice)> OriginalPrices =>
+        Create().OriginalPrices;
 
     public static Catalog Create()
     {
@@ -43,19 +54,21 @@ public static class SeedData
         };
 
         var products = new List<Product>();
+        var originalPrices = new Dictionary<string, (decimal, decimal?)>();
         var created = new DateTime(2026, 11, 1, 8, 0, 0, DateTimeKind.Utc);
 
         void Add(string category, string brand, string name, string sku, decimal price, decimal? oldPrice,
                  int stock, bool featured, string description, string specs)
         {
+            originalPrices[sku] = (price, oldPrice);
             products.Add(new Product
             {
                 Category = categories[category],
                 Brand = brands[brand],
                 Name = name,
                 Sku = sku,
-                Price = price,
-                OldPrice = oldPrice,
+                Price = Reduce(price),
+                OldPrice = oldPrice is null ? null : Reduce(oldPrice.Value),
                 Stock = stock,
                 IsFeatured = featured,
                 IsActive = true,
@@ -170,6 +183,6 @@ public static class SeedData
             "Робот-пылесос с влажной уборкой и лазерной навигацией.",
             "Навигация: LDS (лазерная)\nВсасывание: 4000 Па\nУборка: сухая и влажная");
 
-        return new Catalog(categories.Values.ToList(), brands.Values.ToList(), products);
+        return new Catalog(categories.Values.ToList(), brands.Values.ToList(), products, originalPrices);
     }
 }

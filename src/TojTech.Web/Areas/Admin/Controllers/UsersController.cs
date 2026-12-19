@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Common;
 using TojTech.Web.Services;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Areas.Admin.Controllers;
 
@@ -17,7 +18,7 @@ public class UsersController : AdminControllerBase
     public async Task<IActionResult> SetBlocked(int id, bool blocked)
     {
         ShowResult(await _accounts.SetBlockedAsync(id, blocked, User.GetUserId()),
-            blocked ? "Пользователь заблокирован." : "Пользователь разблокирован.");
+            blocked ? Tr("Пользователь заблокирован.") : Tr("Пользователь разблокирован."));
         return RedirectToAction(nameof(Index));
     }
 }

@@ -2,14 +2,15 @@
 @{
     var shop = ShopOptions.Value;
     var search = Context.Request.Query["search"].ToString();
+    var here = Context.Request.Path + Context.Request.QueryString;
 }
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="@Lang">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="TojTech — интернет-магазин техники в Таджикистане: смартфоны, ноутбуки, телевизоры и бытовая техника с доставкой." />
-    <title>@(ViewData["Title"] is string t ? $"{t} — TojTech" : "TojTech — интернет-магазин техники")</title>
+    <meta name="description" content="@Tr("TojTech — интернет-магазин техники в Таджикистане: смартфоны, ноутбуки, телевизоры и бытовая техника с доставкой.")" />
+    <title>@(ViewData["Title"] is string t ? $"{t} — TojTech" : Tr("TojTech — интернет-магазин техники"))</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
@@ -18,11 +19,19 @@
 <body>
     <div class="tt-topbar py-1">
         <div class="container d-flex justify-content-between">
-            <span><i class="bi bi-geo-alt"></i> @shop.Address</span>
+            <span><i class="bi bi-geo-alt"></i> @TrContent(shop.Address)</span>
+            <span class="d-flex align-items-center gap-3">
             <span class="d-none d-md-inline">
                 <a href="tel:@shop.Phone.Replace(" ", "")"><i class="bi bi-telephone"></i> @shop.Phone</a>
                 <span class="mx-2">·</span>
-                <i class="bi bi-truck"></i> Бесплатная доставка от @shop.FreeDeliveryFrom.ToSomoni()
+                <i class="bi bi-truck"></i> @Tr("Бесплатная доставка от {0}", shop.FreeDeliveryFrom.ToSomoni())
+            </span>
+            <span class="tt-lang" role="group" aria-label="@Tr("Язык сайта")">
+                @foreach (var lang in Languages)
+                {
+                    <a class="@(lang.Code == Lang ? "active" : "")" href="/lang/@lang.Code?returnUrl=@Uri.EscapeDataString(here)" title="@lang.Name" lang="@lang.Code">@lang.Label</a>
+                }
+            </span>
             </span>
         </div>
     </div>
@@ -40,7 +49,7 @@
                 </div>
                 <div class="col-12 col-lg-5 order-lg-2">
                     <form class="tt-search input-group" method="get" action="/catalog">
-                        <input class="form-control" type="search" name="search" value="@search" placeholder="Поиск: iPhone, ноутбук, телевизор..." aria-label="Поиск" />
+                        <input class="form-control" type="search" name="search" value="@search" placeholder="@Tr("Поиск: iPhone, ноутбук, телевизор...")" aria-label="@Tr("Поиск")" />
                         <button class="btn btn-primary px-3" type="submit"><i class="bi bi-search"></i></button>
                     </form>
                 </div>
@@ -49,18 +58,18 @@
                     {
                         @if (User.IsAdmin())
                         {
-                            <a class="tt-header-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Админка</a>
+                            <a class="tt-header-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>@Tr("Админка")</a>
                         }
-                        <a class="tt-header-link" asp-controller="Order" asp-action="My"><i class="bi bi-bag-check"></i>Заказы</a>
+                        <a class="tt-header-link" asp-controller="Order" asp-action="My"><i class="bi bi-bag-check"></i>@Tr("Заказы")</a>
                         <div class="dropdown">
                             <a class="tt-header-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-person-circle"></i>@User.Identity!.Name!.Split(' ')[0]</a>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><span class="dropdown-item-text small text-muted">@User.Identity.Name</span></li>
                                 <li><hr class="dropdown-divider" /></li>
-                                <li><a class="dropdown-item" asp-controller="Order" asp-action="My"><i class="bi bi-bag me-2"></i>Мои заказы</a></li>
+                                <li><a class="dropdown-item" asp-controller="Order" asp-action="My"><i class="bi bi-bag me-2"></i>@Tr("Мои заказы")</a></li>
                                 <li>
                                     <form asp-controller="Account" asp-action="Logout" method="post">
-                                        <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Выйти</button>
+                                        <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>@Tr("Выйти")</button>
                                     </form>
                                 </li>
                             </ul>
@@ -68,7 +77,7 @@
                     }
                     else
                     {
-                        <a class="tt-header-link" asp-controller="Account" asp-action="Login"><i class="bi bi-person"></i>Войти</a>
+                        <a class="tt-header-link" asp-controller="Account" asp-action="Login"><i class="bi bi-person"></i>@Tr("Войти")</a>
                     }
                     @await Component.InvokeAsync("CartSummary")
                 </div>
@@ -86,35 +95,35 @@
             <div class="row g-4">
                 <div class="col-md-4">
                     <div class="tt-logo d-inline-flex align-items-center text-white mb-2"><img src="~/images/logo.svg" alt="" />Toj<span>Tech</span></div>
-                    <p class="small">Интернет-магазин техники в Таджикистане. Оригинальная продукция, официальная гарантия и доставка по всей стране.</p>
+                    <p class="small">@Tr("Интернет-магазин техники в Таджикистане. Оригинальная продукция, официальная гарантия и доставка по всей стране.")</p>
                 </div>
                 <div class="col-6 col-md-2">
-                    <h6>Покупателям</h6>
+                    <h6>@Tr("Покупателям")</h6>
                     <ul class="list-unstyled small">
-                        <li><a href="/catalog">Каталог</a></li>
-                        <li><a asp-controller="Cart" asp-action="Index">Корзина</a></li>
-                        <li><a asp-controller="Order" asp-action="My">Мои заказы</a></li>
-                        <li><a asp-controller="Home" asp-action="About">Доставка и оплата</a></li>
+                        <li><a href="/catalog">@Tr("Каталог")</a></li>
+                        <li><a asp-controller="Cart" asp-action="Index">@Tr("Корзина")</a></li>
+                        <li><a asp-controller="Order" asp-action="My">@Tr("Мои заказы")</a></li>
+                        <li><a asp-controller="Home" asp-action="About">@Tr("Доставка и оплата")</a></li>
                     </ul>
                 </div>
                 <div class="col-6 col-md-3">
-                    <h6>Контакты</h6>
+                    <h6>@Tr("Контакты")</h6>
                     <ul class="list-unstyled small">
                         <li><i class="bi bi-telephone me-1"></i> @shop.Phone</li>
                         <li><i class="bi bi-envelope me-1"></i> @shop.Email</li>
-                        <li><i class="bi bi-geo-alt me-1"></i> @shop.Address</li>
-                        <li><i class="bi bi-clock me-1"></i> Ежедневно 09:00–20:00</li>
+                        <li><i class="bi bi-geo-alt me-1"></i> @TrContent(shop.Address)</li>
+                        <li><i class="bi bi-clock me-1"></i> @Tr("Ежедневно 09:00–20:00")</li>
                     </ul>
                 </div>
                 <div class="col-md-3">
-                    <h6>Способы оплаты</h6>
-                    <p class="small mb-1"><i class="bi bi-cash-coin me-1"></i> Наличными при получении</p>
-                    <p class="small mb-1"><i class="bi bi-credit-card me-1"></i> Картой при получении</p>
-                    <p class="small"><i class="bi bi-wallet2 me-1"></i> Электронные кошельки</p>
+                    <h6>@Tr("Способы оплаты")</h6>
+                    <p class="small mb-1"><i class="bi bi-cash-coin me-1"></i> @Tr("Наличными при получении")</p>
+                    <p class="small mb-1"><i class="bi bi-credit-card me-1"></i> @Tr("Картой при получении")</p>
+                    <p class="small"><i class="bi bi-wallet2 me-1"></i> @Tr("Электронные кошельки")</p>
                 </div>
             </div>
             <hr class="border-secondary" />
-            <div class="small text-center">© @DateTime.Now.Year TojTech. Все права защищены.</div>
+            <div class="small text-center">© @DateTime.Now.Year TojTech. @Tr("Все права защищены.")</div>
         </div>
     </footer>
 

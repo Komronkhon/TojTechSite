@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Models;
 using TojTech.Web.Services;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Areas.Admin.Controllers;
 
@@ -34,7 +35,7 @@ public class CategoriesController : AdminControllerBase
             var result = await _directory.SaveCategoryAsync(model);
             if (result.Succeeded)
             {
-                TempData["Success"] = $"Категория «{model.Name}» сохранена.";
+                TempData["Success"] = Tr("Категория «{0}» сохранена.", model.Name);
                 return RedirectToAction(nameof(Index));
             }
             AddErrors(result);
@@ -45,7 +46,7 @@ public class CategoriesController : AdminControllerBase
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        ShowResult(await _directory.DeleteCategoryAsync(id), "Категория удалена.");
+        ShowResult(await _directory.DeleteCategoryAsync(id), Tr("Категория удалена."));
         return RedirectToAction(nameof(Index));
     }
 }

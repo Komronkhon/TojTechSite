@@ -1,12 +1,12 @@
 @model Order
 @{
-    ViewData["Title"] = "Заказ оформлен";
+    ViewData["Title"] = Tr("Заказ оформлен");
 }
 <div class="tt-auth-card text-center" style="max-width:620px">
     <i class="bi bi-check-circle-fill display-3 text-success"></i>
-    <h1 class="h3 mt-3">Спасибо! Заказ оформлен</h1>
-    <p class="lead">Номер заказа: <b>@Model.Number</b></p>
-    <p class="text-muted">Мы позвоним вам по номеру <b>@Model.Phone</b> для подтверждения. Сумма к оплате: <b>@Model.Total.ToSomoni()</b> (@Model.PaymentMethod.GetDisplayName().ToLower()).</p>
-    <a class="btn btn-primary me-2" asp-action="Details" asp-route-id="@Model.Id">Подробнее о заказе</a>
-    <a class="btn btn-outline-primary" href="/catalog">Продолжить покупки</a>
+    <h1 class="h3 mt-3">@Tr("Спасибо! Заказ оформлен")</h1>
+    <p class="lead">@Tr("Номер заказа:") <b>@Model.Number</b></p>
+    <p class="text-muted">@Html.Raw(Tr("Мы позвоним вам по номеру {0} для подтверждения. Сумма к оплате: {1} ({2}).", "<b>" + Html.Encode(Model.Phone) + "</b>", "<b>" + Html.Encode(Model.Total.ToSomoni()) + "</b>", Html.Encode(Model.PaymentMethod.GetDisplayName().ToLower())))</p>
+    <a class="btn btn-primary me-2" asp-action="Details" asp-route-id="@Model.Id">@Tr("Подробнее о заказе")</a>
+    <a class="btn btn-outline-primary" href="/catalog">@Tr("Продолжить покупки")</a>
 </div>

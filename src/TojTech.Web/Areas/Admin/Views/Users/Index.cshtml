@@ -1,11 +1,11 @@
 @model List<User>
 @{
-    ViewData["Title"] = "Пользователи";
+    ViewData["Title"] = Tr("Пользователи");
     var currentId = User.GetUserId();
 }
 <div class="table-card">
     <table class="table table-hover align-middle">
-        <thead class="table-light"><tr><th>Имя</th><th>E-mail</th><th>Телефон</th><th>Роль</th><th>Регистрация</th><th>Статус</th><th></th></tr></thead>
+        <thead class="table-light"><tr><th>@Tr("Имя")</th><th>E-mail</th><th>@Tr("Телефон")</th><th>@Tr("Роль")</th><th>@Tr("Регистрация")</th><th>@Tr("Статус")</th><th></th></tr></thead>
         <tbody>
             @foreach (var u in Model)
             {
@@ -15,14 +15,14 @@
                     <td>@u.Phone</td>
                     <td><span class="badge @(u.Role == UserRole.Admin ? "bg-primary" : "bg-secondary")">@u.Role.GetDisplayName()</span></td>
                     <td>@u.CreatedAt.ToLocalTj().ToString("dd.MM.yyyy")</td>
-                    <td>@(u.IsBlocked ? "Заблокирован" : "Активен")</td>
+                    <td>@(u.IsBlocked ? Tr("Заблокирован") : Tr("Активен"))</td>
                     <td class="text-end">
                         @if (u.Id != currentId)
                         {
                             <form asp-action="SetBlocked" method="post">
                                 <input type="hidden" name="id" value="@u.Id" />
                                 <input type="hidden" name="blocked" value="@((!u.IsBlocked).ToString().ToLower())" />
-                                <button class="btn btn-sm @(u.IsBlocked ? "btn-outline-success" : "btn-outline-danger")" type="submit">@(u.IsBlocked ? "Разблокировать" : "Заблокировать")</button>
+                                <button class="btn btn-sm @(u.IsBlocked ? "btn-outline-success" : "btn-outline-danger")" type="submit">@(u.IsBlocked ? Tr("Разблокировать") : Tr("Заблокировать"))</button>
                             </form>
                         }
                     </td>

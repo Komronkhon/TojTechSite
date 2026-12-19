@@ -1,9 +1,9 @@
 @model AdminOrdersViewModel
 @{
-    ViewData["Title"] = "Заказы";
+    ViewData["Title"] = Tr("Заказы");
 }
 <ul class="nav nav-pills mb-3 gap-1">
-    <li class="nav-item"><a class="nav-link @(Model.Status is null ? "active" : "")" asp-action="Index">Все <span class="badge bg-secondary">@Model.StatusCounts.Values.Sum()</span></a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Status is null ? "active" : "")" asp-action="Index">@Tr("Все") <span class="badge bg-secondary">@Model.StatusCounts.Values.Sum()</span></a></li>
     @foreach (var pair in Model.StatusCounts)
     {
         <li class="nav-item"><a class="nav-link @(Model.Status == pair.Key ? "active" : "")" asp-action="Index" asp-route-status="@pair.Key">@pair.Key.GetDisplayName() <span class="badge bg-secondary">@pair.Value</span></a></li>
@@ -11,7 +11,7 @@
 </ul>
 <div class="table-card">
     <table class="table table-hover align-middle">
-        <thead class="table-light"><tr><th>Номер</th><th>Дата</th><th>Покупатель</th><th>Телефон</th><th>Город</th><th class="text-end">Сумма</th><th>Статус</th><th></th></tr></thead>
+        <thead class="table-light"><tr><th>@Tr("Номер")</th><th>@Tr("Дата")</th><th>@Tr("Покупатель")</th><th>@Tr("Телефон")</th><th>@Tr("Город")</th><th class="text-end">@Tr("Сумма")</th><th>@Tr("Статус")</th><th></th></tr></thead>
         <tbody>
             @foreach (var o in Model.Result.Items)
             {
@@ -20,15 +20,15 @@
                     <td>@o.CreatedAt.ToLocalTj().ToString("dd.MM.yyyy HH:mm")</td>
                     <td>@o.CustomerName<div class="small text-muted">@o.User?.Email</div></td>
                     <td class="text-nowrap">@o.Phone</td>
-                    <td>@o.City</td>
+                    <td>@TrContent(o.City)</td>
                     <td class="text-end text-nowrap">@o.Total.ToSomoni()</td>
                     <td><span class="badge tt-status tt-status-@o.Status">@o.Status.GetDisplayName()</span></td>
-                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@o.Id">Открыть</a></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@o.Id">@Tr("Открыть")</a></td>
                 </tr>
             }
             @if (Model.Result.Items.Count == 0)
             {
-                <tr><td colspan="8" class="text-center text-muted py-4">Заказов нет</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">@Tr("Заказов нет")</td></tr>
             }
         </tbody>
     </table>

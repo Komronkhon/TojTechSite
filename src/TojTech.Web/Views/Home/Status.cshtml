@@ -2,9 +2,9 @@
 @{
     var (title, text) = Model switch
     {
-        404 => ("Страница не найдена", "Возможно, она была удалена или вы ошиблись в адресе."),
-        403 => ("Доступ запрещён", "У вас нет прав для просмотра этой страницы."),
-        _ => ("Ошибка " + Model, "Не удалось обработать запрос.")
+        404 => (Tr("Страница не найдена"), Tr("Возможно, она была удалена или вы ошиблись в адресе.")),
+        403 => (Tr("Доступ запрещён"), Tr("У вас нет прав для просмотра этой страницы.")),
+        _ => (Tr("Ошибка {0}", Model), Tr("Не удалось обработать запрос."))
     };
     ViewData["Title"] = title;
 }
@@ -12,6 +12,6 @@
     <div class="display-1 fw-bold text-primary">@Model</div>
     <h1 class="h3">@title</h1>
     <p class="text-muted">@text</p>
-    <a class="btn btn-primary me-2" href="/">На главную</a>
-    <a class="btn btn-outline-primary" href="/catalog">В каталог</a>
+    <a class="btn btn-primary me-2" href="/">@Tr("На главную")</a>
+    <a class="btn btn-outline-primary" href="/catalog">@Tr("В каталог")</a>
 </div>

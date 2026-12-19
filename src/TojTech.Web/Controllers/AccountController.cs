@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Services;
 using TojTech.Web.ViewModels;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Controllers;
 
@@ -60,7 +61,7 @@ public class AccountController : Controller
         }
 
         await SignInAsync(result.Value!, isPersistent: false);
-        TempData["Success"] = $"Добро пожаловать в TojTech, {result.Value!.FullName}!";
+        TempData["Success"] = Tr("Добро пожаловать в TojTech, {0}!", result.Value!.FullName);
         return Url.IsLocalUrl(model.ReturnUrl) ? Redirect(model.ReturnUrl) : RedirectToAction("Index", "Home");
     }
 

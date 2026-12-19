@@ -1,7 +1,7 @@
 @model ProductEditViewModel
 @{
     var isNew = Model.Id is null;
-    ViewData["Title"] = isNew ? "Новый товар" : $"Редактирование: {Model.Name}";
+    ViewData["Title"] = isNew ? Tr("Новый товар") : Tr("Редактирование: {0}", Model.Name);
 }
 <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate>
     <input type="hidden" asp-for="ImageUrl" />
@@ -11,8 +11,8 @@
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
                 <div class="row g-3">
                     <div class="col-md-8">
-                        <label asp-for="Name" class="form-label"></label>
-                        <input asp-for="Name" class="form-control" />
+                        <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+                        <input asp-for="Name" class="form-control" lang="ru" />
                         <span asp-validation-for="Name" class="text-danger small"></span>
                     </div>
                     <div class="col-md-4">
@@ -21,13 +21,23 @@
                         <span asp-validation-for="Sku" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
+                        <label asp-for="NameEn" class="form-label"></label> <span class="small text-muted">(@Tr("необязательно"))</span>
+                        <input asp-for="NameEn" class="form-control" lang="en" placeholder="@Tr("Если не заполнено — показывается русское название")" />
+                        <span asp-validation-for="NameEn" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NameTg" class="form-label"></label> <span class="small text-muted">(@Tr("необязательно"))</span>
+                        <input asp-for="NameTg" class="form-control" lang="tg" placeholder="@Tr("Если не заполнено — показывается русское название")" />
+                        <span asp-validation-for="NameTg" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
                         <label asp-for="CategoryId" class="form-label"></label>
-                        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select"><option value="0">— выберите —</option></select>
+                        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select"><option value="0">— @Tr("выберите") —</option></select>
                         <span asp-validation-for="CategoryId" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
                         <label asp-for="BrandId" class="form-label"></label>
-                        <select asp-for="BrandId" asp-items="Model.Brands" class="form-select"><option value="0">— выберите —</option></select>
+                        <select asp-for="BrandId" asp-items="Model.Brands" class="form-select"><option value="0">— @Tr("выберите") —</option></select>
                         <span asp-validation-for="BrandId" class="text-danger small"></span>
                     </div>
                     <div class="col-md-4">
@@ -72,8 +82,8 @@
                     <label asp-for="IsFeatured" class="form-check-label"></label>
                 </div>
             </div>
-            <button class="btn btn-primary btn-lg w-100 mb-2" type="submit"><i class="bi bi-check-lg me-1"></i> Сохранить</button>
-            <a class="btn btn-outline-secondary w-100" asp-action="Index">Отмена</a>
+            <button class="btn btn-primary btn-lg w-100 mb-2" type="submit"><i class="bi bi-check-lg me-1"></i> @Tr("Сохранить")</button>
+            <a class="btn btn-outline-secondary w-100" asp-action="Index">@Tr("Отмена")</a>
         </div>
     </div>
 </form>

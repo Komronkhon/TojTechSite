@@ -17,17 +17,17 @@
 }
 @if (Model.TotalPages > 1)
 {
-    <nav aria-label="Страницы" class="mt-4">
+    <nav aria-label="@Tr("Страницы")" class="mt-4">
         <ul class="pagination justify-content-center">
             <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="Назад">&laquo;</a>
+                <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="@Tr("Назад")">&laquo;</a>
             </li>
             @for (var p = from; p <= to; p++)
             {
                 <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" href="@PageUrl(p)">@p</a></li>
             }
             <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="Вперёд">&raquo;</a>
+                <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="@Tr("Вперёд")">&raquo;</a>
             </li>
         </ul>
     </nav>

@@ -2,16 +2,16 @@
 @inject IOptions<ShopSettings> ShopOptions
 @{
     var p = Model.Product;
-    ViewData["Title"] = p.Name;
+    ViewData["Title"] = p.DisplayName;
     var maxQty = Math.Min(p.Stock, ShopOptions.Value.MaxQuantityPerItem);
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">Главная</a></li>
-        <li class="breadcrumb-item"><a href="/catalog">Каталог</a></li>
-        <li class="breadcrumb-item"><a href="/catalog/@p.Category?.Slug">@p.Category?.Name</a></li>
-        <li class="breadcrumb-item active">@p.Name</li>
+        <li class="breadcrumb-item"><a href="/">@Tr("Главная")</a></li>
+        <li class="breadcrumb-item"><a href="/catalog">@Tr("Каталог")</a></li>
+        <li class="breadcrumb-item"><a href="/catalog/@p.Category?.Slug">@TrContent(p.Category?.Name)</a></li>
+        <li class="breadcrumb-item active">@p.DisplayName</li>
     </ol>
 </nav>
 
@@ -22,19 +22,19 @@
             {
                 <span class="tt-discount">−@p.DiscountPercent%</span>
             }
-            <img src="@(p.ImageUrl ?? "/images/products/default.svg")" alt="@p.Name" />
+            <img src="@(p.ImageUrl ?? "/images/products/default.svg")" alt="@p.DisplayName" />
         </div>
     </div>
     <div class="col-lg-6">
         <div class="tt-buy-box">
-            <div class="tt-brand mb-1">@p.Brand?.Name · Артикул: @p.Sku</div>
-            <h1 class="h3 fw-bold">@p.Name</h1>
+            <div class="tt-brand mb-1">@p.Brand?.Name · @Tr("Артикул:") @p.Sku</div>
+            <h1 class="h3 fw-bold">@p.DisplayName</h1>
 
             <div class="my-3">
                 @if (p.DiscountPercent > 0)
                 {
                     <span class="tt-old-price me-2">@p.OldPrice!.Value.ToSomoni()</span>
-                    <span class="badge bg-danger">Скидка @p.DiscountPercent%</span>
+                    <span class="badge bg-danger">@Tr("Скидка {0}%", p.DiscountPercent)</span>
                 }
                 <div class="display-6 fw-bold">@p.Price.ToSomoni()</div>
             </div>
@@ -42,15 +42,15 @@
             <div class="mb-3">
                 @if (p.Stock == 0)
                 {
-                    <span class="tt-stock-out fs-6"><i class="bi bi-x-circle"></i> Нет в наличии</span>
+                    <span class="tt-stock-out fs-6"><i class="bi bi-x-circle"></i> @Tr("Нет в наличии")</span>
                 }
                 else if (p.Stock <= 3)
                 {
-                    <span class="tt-stock-low fs-6"><i class="bi bi-exclamation-circle"></i> Осталось всего @p.Stock шт.</span>
+                    <span class="tt-stock-low fs-6"><i class="bi bi-exclamation-circle"></i> @Tr("Осталось всего {0} шт.", p.Stock)</span>
                 }
                 else
                 {
-                    <span class="tt-stock-in fs-6"><i class="bi bi-check-circle"></i> В наличии: @p.Stock шт.</span>
+                    <span class="tt-stock-in fs-6"><i class="bi bi-check-circle"></i> @Tr("В наличии: {0} шт.", p.Stock)</span>
                 }
             </div>
 
@@ -59,21 +59,21 @@
                 <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-2 mb-3">
                     <input type="hidden" name="productId" value="@p.Id" />
                     <input type="hidden" name="returnUrl" value="/product/@p.Id" />
-                    <input class="form-control tt-qty" type="number" name="quantity" value="1" min="1" max="@maxQty" aria-label="Количество" />
-                    <button class="btn btn-primary btn-lg flex-grow-1" type="submit"><i class="bi bi-cart-plus me-2"></i>Добавить в корзину</button>
+                    <input class="form-control tt-qty" type="number" name="quantity" value="1" min="1" max="@maxQty" aria-label="@Tr("Количество")" />
+                    <button class="btn btn-primary btn-lg flex-grow-1" type="submit"><i class="bi bi-cart-plus me-2"></i>@Tr("Добавить в корзину")</button>
                 </form>
             }
             @if (Model.QuantityInCart > 0)
             {
                 <div class="alert alert-info py-2 small">
-                    В корзине уже @Model.QuantityInCart шт. <a asp-controller="Cart" asp-action="Index">Перейти в корзину</a>
+                    @Tr("В корзине уже {0} шт.", Model.QuantityInCart) <a asp-controller="Cart" asp-action="Index">@Tr("Перейти в корзину")</a>
                 </div>
             }
 
             <ul class="list-unstyled small text-muted mb-0">
-                <li><i class="bi bi-truck me-2"></i>Доставка по Таджикистану, бесплатно от @ShopOptions.Value.FreeDeliveryFrom.ToSomoni()</li>
-                <li><i class="bi bi-shield-check me-2"></i>Официальная гарантия производителя</li>
-                <li><i class="bi bi-arrow-repeat me-2"></i>Возврат в течение 14 дней</li>
+                <li><i class="bi bi-truck me-2"></i>@Tr("Доставка по Таджикистану, бесплатно от {0}", ShopOptions.Value.FreeDeliveryFrom.ToSomoni())</li>
+                <li><i class="bi bi-shield-check me-2"></i>@Tr("Официальная гарантия производителя")</li>
+                <li><i class="bi bi-arrow-repeat me-2"></i>@Tr("Возврат в течение 14 дней")</li>
             </ul>
         </div>
     </div>
@@ -82,18 +82,18 @@
 <div class="row g-4 mb-5">
     <div class="col-lg-6">
         <div class="tt-panel h-100">
-            <h2 class="h5">Описание</h2>
-            <p class="mb-0">@p.Description</p>
+            <h2 class="h5">@Tr("Описание")</h2>
+            <p class="mb-0">@TrContent(p.Description)</p>
         </div>
     </div>
     <div class="col-lg-6">
         <div class="tt-panel h-100">
-            <h2 class="h5">Характеристики</h2>
+            <h2 class="h5">@Tr("Характеристики")</h2>
             <dl class="row tt-specs mb-0">
                 @foreach (var spec in p.GetSpecifications())
                 {
-                    <dt class="col-sm-5">@spec.Key</dt>
-                    <dd class="col-sm-7">@spec.Value</dd>
+                    <dt class="col-sm-5">@TrContent(spec.Key)</dt>
+                    <dd class="col-sm-7">@TrContent(spec.Value)</dd>
                 }
             </dl>
         </div>
@@ -102,7 +102,7 @@
 
 @if (Model.Similar.Count > 0)
 {
-    <h2 class="tt-section-title h4">Похожие товары</h2>
+    <h2 class="tt-section-title h4">@Tr("Похожие товары")</h2>
     <div class="row g-3 row-cols-2 row-cols-md-4">
         @foreach (var item in Model.Similar)
         {

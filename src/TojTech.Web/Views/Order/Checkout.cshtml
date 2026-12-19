@@ -1,9 +1,9 @@
 @model CheckoutViewModel
 @{
-    ViewData["Title"] = "Оформление заказа";
+    ViewData["Title"] = Tr("Оформление заказа");
     var cart = Model.Cart!;
 }
-<h1 class="h3 mb-4">Оформление заказа</h1>
+<h1 class="h3 mb-4">@Tr("Оформление заказа")</h1>
 
 <form asp-action="Checkout" method="post" novalidate>
     <div class="row g-4">
@@ -11,7 +11,7 @@
             <div class="tt-panel">
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-                <h2 class="h5 mb-3"><i class="bi bi-person text-primary me-2"></i>Получатель</h2>
+                <h2 class="h5 mb-3"><i class="bi bi-person text-primary me-2"></i>@Tr("Получатель")</h2>
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
                         <label asp-for="CustomerName" class="form-label"></label>
@@ -25,25 +25,25 @@
                     </div>
                 </div>
 
-                <h2 class="h5 mb-3"><i class="bi bi-geo-alt text-primary me-2"></i>Доставка</h2>
+                <h2 class="h5 mb-3"><i class="bi bi-geo-alt text-primary me-2"></i>@Tr("Доставка")</h2>
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
                         <label asp-for="City" class="form-label"></label>
-                        <select asp-for="City" class="form-select" asp-items="@(new SelectList(CheckoutViewModel.Cities))"></select>
+                        <select asp-for="City" class="form-select" asp-items="@(new SelectList(CheckoutViewModel.Cities.Select(c => new { Value = c, Text = TrContent(c) }), "Value", "Text"))"></select>
                         <span asp-validation-for="City" class="text-danger small"></span>
                     </div>
                     <div class="col-md-8">
                         <label asp-for="Address" class="form-label"></label>
-                        <input asp-for="Address" class="form-control" placeholder="Улица, дом, квартира" />
+                        <input asp-for="Address" class="form-control" placeholder="@Tr("Улица, дом, квартира")" />
                         <span asp-validation-for="Address" class="text-danger small"></span>
                     </div>
                     <div class="col-12">
                         <label asp-for="Comment" class="form-label"></label>
-                        <textarea asp-for="Comment" class="form-control" rows="2" placeholder="Например: позвонить за час до доставки"></textarea>
+                        <textarea asp-for="Comment" class="form-control" rows="2" placeholder="@Tr("Например: позвонить за час до доставки")"></textarea>
                     </div>
                 </div>
 
-                <h2 class="h5 mb-3"><i class="bi bi-wallet2 text-primary me-2"></i>Способ оплаты</h2>
+                <h2 class="h5 mb-3"><i class="bi bi-wallet2 text-primary me-2"></i>@Tr("Способ оплаты")</h2>
                 @foreach (var method in Enum.GetValues<PaymentMethod>())
                 {
                     <div class="form-check mb-2">
@@ -55,7 +55,7 @@
         </div>
         <div class="col-lg-5">
             <div class="tt-summary">
-                <h2 class="h5 mb-3">Ваш заказ</h2>
+                <h2 class="h5 mb-3">@Tr("Ваш заказ")</h2>
                 @foreach (var item in cart.Items)
                 {
                     <div class="d-flex justify-content-between small mb-2">
@@ -64,11 +64,11 @@
                     </div>
                 }
                 <hr />
-                <div class="d-flex justify-content-between mb-1"><span>Товары</span><span>@cart.ItemsTotal.ToSomoni()</span></div>
-                <div class="d-flex justify-content-between mb-1"><span>Доставка</span><span>@(cart.DeliveryCost == 0 ? "бесплатно" : cart.DeliveryCost.ToSomoni())</span></div>
-                <div class="d-flex justify-content-between fs-5 fw-bold my-3"><span>К оплате</span><span>@cart.Total.ToSomoni()</span></div>
-                <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-check2-circle me-1"></i> Подтвердить заказ</button>
-                <a class="btn btn-link w-100 mt-1" asp-controller="Cart" asp-action="Index">Вернуться в корзину</a>
+                <div class="d-flex justify-content-between mb-1"><span>@Tr("Товары")</span><span>@cart.ItemsTotal.ToSomoni()</span></div>
+                <div class="d-flex justify-content-between mb-1"><span>@Tr("Доставка")</span><span>@(cart.DeliveryCost == 0 ? Tr("бесплатно") : cart.DeliveryCost.ToSomoni())</span></div>
+                <div class="d-flex justify-content-between fs-5 fw-bold my-3"><span>@Tr("К оплате")</span><span>@cart.Total.ToSomoni()</span></div>
+                <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-check2-circle me-1"></i> @Tr("Подтвердить заказ")</button>
+                <a class="btn btn-link w-100 mt-1" asp-controller="Cart" asp-action="Index">@Tr("Вернуться в корзину")</a>
             </div>
         </div>
     </div>

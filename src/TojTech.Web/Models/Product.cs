@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TojTech.Web.Localization;
 
 namespace TojTech.Web.Models;
 
@@ -7,8 +8,29 @@ public class Product
 {
     public int Id { get; set; }
 
+    /// <summary>Название на русском языке (обязательно).</summary>
     [Required, StringLength(200)]
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>Название на английском языке (необязательно).</summary>
+    [StringLength(200)]
+    public string? NameEn { get; set; }
+
+    /// <summary>Название на таджикском языке (необязательно).</summary>
+    [StringLength(200)]
+    public string? NameTg { get; set; }
+
+    /// <summary>
+    /// Название на языке сайта. Если перевода нет, показывается русское название
+    /// (для товаров начального каталога — с переводом из словаря).
+    /// </summary>
+    public string DisplayName => Translator.Lang switch
+    {
+        "en" when !string.IsNullOrWhiteSpace(NameEn) => NameEn,
+        "tg" when !string.IsNullOrWhiteSpace(NameTg) => NameTg,
+        "ru" => Name,
+        _ => Translator.TrContent(Name)
+    };
 
     /// <summary>Артикул (уникальный код товара).</summary>
     [Required, StringLength(50)]

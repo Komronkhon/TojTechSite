@@ -1,7 +1,7 @@
 @model AdminOrderDetailsViewModel
 @{
     var o = Model.Order;
-    ViewData["Title"] = $"Заказ {o.Number}";
+    ViewData["Title"] = Tr("Заказ {0}", o.Number);
 }
 <div class="row g-4">
     <div class="col-xl-8">
@@ -10,12 +10,12 @@
     <div class="col-xl-4">
         <div class="tt-panel mb-3">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="text-muted">Текущий статус</span>
+                <span class="text-muted">@Tr("Текущий статус")</span>
                 <span class="badge tt-status tt-status-@o.Status fs-6">@o.Status.GetDisplayName()</span>
             </div>
             @if (Model.AllowedStatuses.Count > 0)
             {
-                <div class="small text-muted mb-2">Перевести в статус:</div>
+                <div class="small text-muted mb-2">@Tr("Перевести в статус:")</div>
                 <div class="d-flex flex-wrap gap-2">
                     @foreach (var status in Model.AllowedStatuses)
                     {
@@ -29,19 +29,19 @@
             }
             else
             {
-                <div class="small text-muted">Заказ завершён, статус больше не меняется.</div>
+                <div class="small text-muted">@Tr("Заказ завершён, статус больше не меняется.")</div>
             }
         </div>
         <div class="tt-panel">
-            <h2 class="h6 text-muted">Дата</h2><p>@o.CreatedAt.ToLocalTj().ToString("dd.MM.yyyy HH:mm")</p>
-            <h2 class="h6 text-muted">Покупатель</h2><p>@o.CustomerName<br />@o.Phone<br /><span class="small text-muted">@o.User?.Email</span></p>
-            <h2 class="h6 text-muted">Адрес доставки</h2><p>г. @o.City, @o.Address</p>
-            <h2 class="h6 text-muted">Оплата</h2><p>@o.PaymentMethod.GetDisplayName()</p>
+            <h2 class="h6 text-muted">@Tr("Дата")</h2><p>@o.CreatedAt.ToLocalTj().ToString("dd.MM.yyyy HH:mm")</p>
+            <h2 class="h6 text-muted">@Tr("Покупатель")</h2><p>@o.CustomerName<br />@o.Phone<br /><span class="small text-muted">@o.User?.Email</span></p>
+            <h2 class="h6 text-muted">@Tr("Адрес доставки")</h2><p>@Tr("г. {0}", TrContent(o.City)), @o.Address</p>
+            <h2 class="h6 text-muted">@Tr("Оплата")</h2><p>@o.PaymentMethod.GetDisplayName()</p>
             @if (!string.IsNullOrEmpty(o.Comment))
             {
-                <h2 class="h6 text-muted">Комментарий</h2><p class="mb-0">@o.Comment</p>
+                <h2 class="h6 text-muted">@Tr("Комментарий")</h2><p class="mb-0">@o.Comment</p>
             }
         </div>
     </div>
 </div>
-<a class="btn btn-outline-secondary mt-3" asp-action="Index"><i class="bi bi-arrow-left me-1"></i> К списку заказов</a>
+<a class="btn btn-outline-secondary mt-3" asp-action="Index"><i class="bi bi-arrow-left me-1"></i> @Tr("К списку заказов")</a>

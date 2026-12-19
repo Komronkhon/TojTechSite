@@ -1,14 +1,14 @@
 @model List<Category>
 <div class="dropdown">
     <button class="btn btn-primary tt-catalog-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="bi bi-grid-3x3-gap me-1"></i> Каталог
+        <i class="bi bi-grid-3x3-gap me-1"></i> @Tr("Каталог")
     </button>
     <ul class="dropdown-menu shadow">
         @foreach (var category in Model)
         {
-            <li><a class="dropdown-item py-2" href="/catalog/@category.Slug"><i class="bi @category.Icon me-2 text-primary"></i>@category.Name</a></li>
+            <li><a class="dropdown-item py-2" href="/catalog/@category.Slug"><i class="bi @category.Icon me-2 text-primary"></i>@TrContent(category.Name)</a></li>
         }
         <li><hr class="dropdown-divider" /></li>
-        <li><a class="dropdown-item" href="/catalog"><i class="bi bi-list-ul me-2"></i>Все товары</a></li>
+        <li><a class="dropdown-item" href="/catalog"><i class="bi bi-list-ul me-2"></i>@Tr("Все товары")</a></li>
     </ul>
 </div>

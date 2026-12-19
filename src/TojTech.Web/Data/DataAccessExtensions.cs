@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TojTech.Web.Localization;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
 
@@ -56,6 +57,64 @@ public static class DataAccessExtensions
     }
 
     /// <summary>
+    /// Снижение цен начального каталога на 20 %: меняются только товары, у которых
+    /// ещё стоит прежняя цена, поэтому повторный запуск ничего не меняет,
+    /// а цены, исправленные администратором вручную, не трогаются.
+    /// </summary>
+    private static async Task ApplyPriceReductionAsync(AppDbContext db, ILogger logger)
+    {
+        var original = SeedData.OriginalPrices;
+        var skus = original.Keys.ToList();
+        var products = await db.Products.Where(p => skus.Contains(p.Sku)).ToListAsync();
+
+        var updated = 0;
+        foreach (var product in products)
+        {
+            var (price, oldPrice) = original[product.Sku];
+            if (product.Price != price) continue;
+            product.Price = SeedData.Reduce(price);
+            if (oldPrice is not null && product.OldPrice == oldPrice)
+                product.OldPrice = SeedData.Reduce(oldPrice.Value);
+            updated++;
+        }
+
+        if (updated > 0)
+        {
+            await db.SaveChangesAsync();
+            logger.LogInformation("Цены снижены на 20 % у {Count} товаров", updated);
+        }
+    }
+
+    /// <summary>
+    /// Заполняет английские и таджикские названия товаров, для которых есть перевод в словаре,
+    /// чтобы администратор видел их в форме товара и мог поправить.
+    /// </summary>
+    private static async Task FillTranslatedNamesAsync(AppDbContext db, ILogger logger)
+    {
+        var products = await db.Products.Where(p => p.NameEn == null || p.NameTg == null).ToListAsync();
+        var filled = 0;
+        foreach (var product in products)
+        {
+            if (product.NameEn is null && Translated(product.Name, "en") is { } en) { product.NameEn = en; filled++; }
+            if (product.NameTg is null && Translated(product.Name, "tg") is { } tg) { product.NameTg = tg; filled++; }
+        }
+        Translator.Lang = Translator.DefaultLanguage;
+
+        if (filled > 0)
+        {
+            await db.SaveChangesAsync();
+            logger.LogInformation("Заполнено переводов названий товаров: {Count}", filled);
+        }
+    }
+
+    private static string? Translated(string name, string lang)
+    {
+        Translator.Lang = lang;
+        var text = Translator.TrContent(name);
+        return text != name ? text : null;
+    }
+
+    /// <summary>
     /// Создаёт структуру БД (через миграции, если они добавлены в проект,
     /// иначе по модели) и заполняет справочники и учётную запись администратора.
     /// </summary>
@@ -86,6 +145,11 @@ public static class DataAccessExtensions
             }
         }
 
+        // Колонки для названий на английском и таджикском (базы, созданные до их появления)
+        await db.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE \"Products\" ADD COLUMN IF NOT EXISTS \"NameEn\" character varying(200) NULL; " +
+            "ALTER TABLE \"Products\" ADD COLUMN IF NOT EXISTS \"NameTg\" character varying(200) NULL;");
+
         if (!await db.Categories.AnyAsync())
         {
             var catalog = SeedData.Create();
@@ -97,6 +161,8 @@ public static class DataAccessExtensions
         }
 
         await ReplacePlaceholderImagesAsync(db, app.Environment.WebRootPath, logger);
+        await ApplyPriceReductionAsync(db, logger);
+        await FillTranslatedNamesAsync(db, logger);
 
         if (!await db.Users.AnyAsync(u => u.Role == UserRole.Admin))
         {

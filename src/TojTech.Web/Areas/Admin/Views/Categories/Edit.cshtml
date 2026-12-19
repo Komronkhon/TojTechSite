@@ -1,28 +1,28 @@
 @model Category
 @{
-    ViewData["Title"] = Model.Id == 0 ? "Новая категория" : $"Категория: {Model.Name}";
+    ViewData["Title"] = Model.Id == 0 ? Tr("Новая категория") : Tr("Категория: {0}", Model.Name);
 }
 <form asp-action="Save" method="post" class="tt-panel" style="max-width:640px" novalidate>
     <input type="hidden" asp-for="Id" />
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
     <div class="mb-3">
-        <label asp-for="Name" class="form-label">Название</label>
+        <label asp-for="Name" class="form-label">@Tr("Название")</label>
         <input asp-for="Name" class="form-control" />
         <span asp-validation-for="Name" class="text-danger small"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Slug" class="form-label">Адрес в каталоге (латиница, например <code>smartphones</code>)</label>
+        <label asp-for="Slug" class="form-label">@Tr("Адрес в каталоге (латиница, например") <code>smartphones</code>)</label>
         <input asp-for="Slug" class="form-control" />
         <span asp-validation-for="Slug" class="text-danger small"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Icon" class="form-label">Иконка Bootstrap Icons (например <code>bi-phone</code>)</label>
+        <label asp-for="Icon" class="form-label">@Tr("Иконка Bootstrap Icons (например") <code>bi-phone</code>)</label>
         <input asp-for="Icon" class="form-control" />
     </div>
     <div class="mb-3">
-        <label asp-for="Description" class="form-label">Описание</label>
+        <label asp-for="Description" class="form-label">@Tr("Описание")</label>
         <textarea asp-for="Description" class="form-control" rows="3"></textarea>
     </div>
-    <button class="btn btn-primary" type="submit">Сохранить</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+    <button class="btn btn-primary" type="submit">@Tr("Сохранить")</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">@Tr("Отмена")</a>
 </form>

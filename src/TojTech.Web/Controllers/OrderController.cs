@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Common;
 using TojTech.Web.Services;
 using TojTech.Web.ViewModels;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Controllers;
 
@@ -28,7 +29,7 @@ public class OrderController : Controller
         var cart = await _cart.GetCartAsync();
         if (cart.IsEmpty)
         {
-            TempData["Error"] = "Корзина пуста — добавьте товары, чтобы оформить заказ.";
+            TempData["Error"] = Tr("Корзина пуста — добавьте товары, чтобы оформить заказ.");
             return RedirectToAction("Index", "Cart");
         }
 
@@ -86,7 +87,7 @@ public class OrderController : Controller
     {
         var result = await _orders.CancelByCustomerAsync(User.GetUserId(), id);
         if (result.Succeeded)
-            TempData["Success"] = "Заказ отменён.";
+            TempData["Success"] = Tr("Заказ отменён.");
         else
             TempData["Error"] = string.Join(" ", result.Errors);
         return RedirectToAction(nameof(Details), new { id });

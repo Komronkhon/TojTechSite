@@ -1,45 +1,45 @@
 @model HomeViewModel
 @inject IOptions<ShopSettings> ShopOptions
 @{
-    ViewData["Title"] = "Интернет-магазин техники";
+    ViewData["Title"] = Tr("Интернет-магазин техники");
 }
 
 <section class="tt-hero mb-4">
     <div class="row align-items-center position-relative" style="z-index:1">
         <div class="col-lg-7">
-            <span class="badge bg-light text-primary mb-3">Новинки 2026 года уже в продаже</span>
-            <h1>Техника, которая работает на вас</h1>
-            <p class="lead mb-4">Смартфоны, ноутбуки, телевизоры и бытовая техника ведущих брендов. Официальная гарантия и доставка по всему Таджикистану.</p>
-            <a class="btn btn-light btn-lg me-2 mb-2" href="/catalog"><i class="bi bi-grid me-1"></i> Перейти в каталог</a>
-            <a class="btn btn-outline-light btn-lg mb-2" href="/about"><i class="bi bi-truck me-1"></i> Доставка и оплата</a>
+            <span class="badge bg-light text-primary mb-3">@Tr("Новинки 2026 года уже в продаже")</span>
+            <h1>@Tr("Техника, которая работает на вас")</h1>
+            <p class="lead mb-4">@Tr("Смартфоны, ноутбуки, телевизоры и бытовая техника ведущих брендов. Официальная гарантия и доставка по всему Таджикистану.")</p>
+            <a class="btn btn-light btn-lg me-2 mb-2" href="/catalog"><i class="bi bi-grid me-1"></i> @Tr("Перейти в каталог")</a>
+            <a class="btn btn-outline-light btn-lg mb-2" href="/about"><i class="bi bi-truck me-1"></i> @Tr("Доставка и оплата")</a>
         </div>
         <div class="col-lg-5 d-none d-lg-block">
             <div class="tt-hero-photos">
-                <img class="tt-hero-photo tt-hero-photo-main" src="/images/products/apl-mba13-m4.jpg" alt="Ноутбук Apple MacBook Air" />
-                <img class="tt-hero-photo tt-hero-photo-top" src="/images/products/apl-ip16-128.jpg" alt="Смартфон Apple iPhone 16" />
-                <img class="tt-hero-photo tt-hero-photo-bottom" src="/images/products/sny-wh1000xm5.jpg" alt="Наушники Sony" />
+                <img class="tt-hero-photo tt-hero-photo-main" src="/images/products/apl-mba13-m4.jpg" alt="@Tr("Ноутбук Apple MacBook Air")" />
+                <img class="tt-hero-photo tt-hero-photo-top" src="/images/products/apl-ip16-128.jpg" alt="@Tr("Смартфон Apple iPhone 16")" />
+                <img class="tt-hero-photo tt-hero-photo-bottom" src="/images/products/sny-wh1000xm5.jpg" alt="@Tr("Наушники Sony")" />
             </div>
         </div>
     </div>
 </section>
 
 <section class="row g-3 mb-5">
-    <div class="col-6 col-lg-3"><div class="tt-feature d-flex gap-3 align-items-center"><i class="bi bi-truck"></i><div><b>Доставка</b><div class="small text-muted">бесплатно от @ShopOptions.Value.FreeDeliveryFrom.ToSomoni()</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="tt-feature d-flex gap-3 align-items-center"><i class="bi bi-shield-check"></i><div><b>Гарантия</b><div class="small text-muted">официальная от 12 месяцев</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="tt-feature d-flex gap-3 align-items-center"><i class="bi bi-cash-stack"></i><div><b>Оплата</b><div class="small text-muted">при получении</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="tt-feature d-flex gap-3 align-items-center"><i class="bi bi-headset"></i><div><b>Поддержка</b><div class="small text-muted">ежедневно 09:00–20:00</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="tt-feature d-flex gap-3 align-items-center"><i class="bi bi-truck"></i><div><b>@Tr("Доставка")</b><div class="small text-muted">@Tr("бесплатно от {0}", ShopOptions.Value.FreeDeliveryFrom.ToSomoni())</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="tt-feature d-flex gap-3 align-items-center"><i class="bi bi-shield-check"></i><div><b>@Tr("Гарантия")</b><div class="small text-muted">@Tr("официальная от 12 месяцев")</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="tt-feature d-flex gap-3 align-items-center"><i class="bi bi-cash-stack"></i><div><b>@Tr("Оплата")</b><div class="small text-muted">@Tr("при получении")</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="tt-feature d-flex gap-3 align-items-center"><i class="bi bi-headset"></i><div><b>@Tr("Поддержка")</b><div class="small text-muted">@Tr("ежедневно 09:00–20:00")</div></div></div></div>
 </section>
 
 <section class="mb-5">
-    <h2 class="tt-section-title h4">Категории</h2>
+    <h2 class="tt-section-title h4">@Tr("Категории")</h2>
     <div class="row g-3 row-cols-2 row-cols-md-4 row-cols-xl-7">
         @foreach (var category in Model.Categories)
         {
             <div class="col">
                 <a class="tt-category" href="/catalog/@category.Slug">
                     <i class="bi @category.Icon"></i>
-                    <div class="fw-semibold mt-2">@category.Name</div>
-                    <small>@(Model.CategoryCounts.GetValueOrDefault(category.Id)) товаров</small>
+                    <div class="fw-semibold mt-2">@TrContent(category.Name)</div>
+                    <small>@DisplayExtensions.ProductsCount(Model.CategoryCounts.GetValueOrDefault(category.Id))</small>
                 </a>
             </div>
         }
@@ -50,8 +50,8 @@
 {
     <section class="mb-5">
         <div class="d-flex justify-content-between align-items-center">
-            <h2 class="tt-section-title h4">Хиты продаж</h2>
-            <a href="/catalog">Смотреть все <i class="bi bi-arrow-right"></i></a>
+            <h2 class="tt-section-title h4">@Tr("Хиты продаж")</h2>
+            <a href="/catalog">@Tr("Смотреть все") <i class="bi bi-arrow-right"></i></a>
         </div>
         <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-4">
             @foreach (var product in Model.Featured)
@@ -64,8 +64,8 @@
 
 <section class="mb-4">
     <div class="d-flex justify-content-between align-items-center">
-        <h2 class="tt-section-title h4">Новые поступления</h2>
-        <a href="/catalog?sort=0">Все новинки <i class="bi bi-arrow-right"></i></a>
+        <h2 class="tt-section-title h4">@Tr("Новые поступления")</h2>
+        <a href="/catalog?sort=0">@Tr("Все новинки") <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-4">
         @foreach (var product in Model.Newest)

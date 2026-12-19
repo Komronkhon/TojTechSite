@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Models;
 using TojTech.Web.Services;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Areas.Admin.Controllers;
 
@@ -30,7 +31,7 @@ public class BrandsController : AdminControllerBase
             var result = await _directory.SaveBrandAsync(model);
             if (result.Succeeded)
             {
-                TempData["Success"] = $"Бренд «{model.Name}» сохранён.";
+                TempData["Success"] = Tr("Бренд «{0}» сохранён.", model.Name);
                 return RedirectToAction(nameof(Index));
             }
             AddErrors(result);
@@ -41,7 +42,7 @@ public class BrandsController : AdminControllerBase
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        ShowResult(await _directory.DeleteBrandAsync(id), "Бренд удалён.");
+        ShowResult(await _directory.DeleteBrandAsync(id), Tr("Бренд удалён."));
         return RedirectToAction(nameof(Index));
     }
 }

@@ -3,6 +3,7 @@ using TojTech.Web.Common;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
 using TojTech.Web.ViewModels;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Services;
 
@@ -35,7 +36,7 @@ public class OrderService : IOrderService
         // 1. Корзина не должна быть пустой
         var validLines = lines.Where(l => l.Quantity > 0).ToList();
         if (validLines.Count == 0)
-            return ServiceResult<Order>.Failure("Корзина пуста.");
+            return ServiceResult<Order>.Failure(Tr("Корзина пуста."));
 
         // 2. Загружаем товары из БД одним запросом
         var products = (await _products.GetByIdsAsync(validLines.Select(l => l.ProductId).ToList()))
@@ -46,11 +47,11 @@ public class OrderService : IOrderService
         foreach (var line in validLines)
         {
             if (!products.TryGetValue(line.ProductId, out var product) || !product.IsActive)
-                errors.Add("Один из товаров больше не продаётся.");
+                errors.Add(Tr("Один из товаров больше не продаётся."));
             else if (line.Quantity > _settings.MaxQuantityPerItem)
-                errors.Add($"«{product.Name}»: не более {_settings.MaxQuantityPerItem} шт. в одном заказе.");
+                errors.Add(Tr("«{0}»: не более {1} шт. в одном заказе.", product.DisplayName, _settings.MaxQuantityPerItem));
             else if (product.Stock < line.Quantity)
-                errors.Add($"«{product.Name}»: на складе осталось только {product.Stock} шт.");
+                errors.Add(Tr("«{0}»: на складе осталось только {1} шт.", product.DisplayName, product.Stock));
         }
         if (errors.Count > 0)
             return ServiceResult<Order>.Failure(errors.ToArray());
@@ -96,7 +97,7 @@ public class OrderService : IOrderService
         catch (ConcurrencyException)
         {
             return ServiceResult<Order>.Failure(
-                "Пока вы оформляли заказ, остаток товара изменился. Проверьте корзину и попробуйте ещё раз.");
+                Tr("Пока вы оформляли заказ, остаток товара изменился. Проверьте корзину и попробуйте ещё раз."));
         }
 
         _logger.LogInformation("Создан заказ {Number} на сумму {Total} (пользователь {UserId})",
@@ -117,9 +118,9 @@ public class OrderService : IOrderService
     {
         var order = await GetUserOrderAsync(userId, orderId);
         if (order is null)
-            return ServiceResult.Failure("Заказ не найден.");
+            return ServiceResult.Failure(Tr("Заказ не найден."));
         if (!OrderWorkflow.CustomerCanCancel(order.Status))
-            return ServiceResult.Failure("Заказ уже подтверждён — для отмены свяжитесь с магазином.");
+            return ServiceResult.Failure(Tr("Заказ уже подтверждён — для отмены свяжитесь с магазином."));
 
         return await ApplyStatusAsync(order, OrderStatus.Cancelled);
     }
@@ -155,10 +156,10 @@ public class OrderService : IOrderService
     {
         var order = await _orders.GetByIdAsync(orderId);
         if (order is null)
-            return ServiceResult.Failure("Заказ не найден.");
+            return ServiceResult.Failure(Tr("Заказ не найден."));
         if (!OrderWorkflow.CanChange(order.Status, newStatus))
             return ServiceResult.Failure(
-                $"Нельзя перевести заказ из статуса «{order.Status.GetDisplayName()}» в «{newStatus.GetDisplayName()}».");
+                Tr("Нельзя перевести заказ из статуса «{0}» в «{1}».", order.Status.GetDisplayName(), newStatus.GetDisplayName()));
 
         return await ApplyStatusAsync(order, newStatus);
     }

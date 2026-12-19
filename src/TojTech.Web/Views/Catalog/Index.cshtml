@@ -7,11 +7,11 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">Главная</a></li>
-        <li class="breadcrumb-item @(Model.CurrentCategory is null ? "active" : "")"><a href="/catalog">Каталог</a></li>
+        <li class="breadcrumb-item"><a href="/">@Tr("Главная")</a></li>
+        <li class="breadcrumb-item @(Model.CurrentCategory is null ? "active" : "")"><a href="/catalog">@Tr("Каталог")</a></li>
         @if (Model.CurrentCategory is not null)
         {
-            <li class="breadcrumb-item active">@Model.CurrentCategory.Name</li>
+            <li class="breadcrumb-item active">@TrContent(Model.CurrentCategory.Name)</li>
         }
     </ol>
 </nav>
@@ -19,12 +19,12 @@
 <div class="row g-4">
     <aside class="col-lg-3">
         <div class="tt-panel mb-3">
-            <div class="tt-filter-title">Категории</div>
-            <a class="tt-cat-link @(Model.CurrentCategory is null ? "active" : "")" href="/catalog">Все товары</a>
+            <div class="tt-filter-title">@Tr("Категории")</div>
+            <a class="tt-cat-link @(Model.CurrentCategory is null ? "active" : "")" href="/catalog">@Tr("Все товары")</a>
             @foreach (var c in Model.Categories)
             {
                 <a class="tt-cat-link @(Model.CurrentCategory?.Id == c.Id ? "active" : "")" href="/catalog/@c.Slug">
-                    <span><i class="bi @c.Icon me-2"></i>@c.Name</span>
+                    <span><i class="bi @c.Icon me-2"></i>@TrContent(c.Name)</span>
                     <small class="text-muted">@Model.CategoryCounts.GetValueOrDefault(c.Id)</small>
                 </a>
             }
@@ -37,13 +37,13 @@
             }
             <input type="hidden" name="sort" value="@((int)f.Sort)" />
 
-            <div class="tt-filter-title">Цена, смн</div>
+            <div class="tt-filter-title">@Tr("Цена, смн")</div>
             <div class="d-flex gap-2 mb-3">
-                <input class="form-control form-control-sm" type="number" min="0" name="minPrice" value="@f.MinPrice" placeholder="от" />
-                <input class="form-control form-control-sm" type="number" min="0" name="maxPrice" value="@f.MaxPrice" placeholder="до" />
+                <input class="form-control form-control-sm" type="number" min="0" name="minPrice" value="@f.MinPrice" placeholder="@Tr("от")" />
+                <input class="form-control form-control-sm" type="number" min="0" name="maxPrice" value="@f.MaxPrice" placeholder="@Tr("до")" />
             </div>
 
-            <div class="tt-filter-title">Бренд</div>
+            <div class="tt-filter-title">@Tr("Бренд")</div>
             <div class="mb-3" style="max-height:240px;overflow:auto">
                 @foreach (var b in Model.Brands)
                 {
@@ -56,11 +56,11 @@
 
             <div class="form-check form-switch mb-3">
                 <input class="form-check-input" type="checkbox" name="onlyInStock" value="true" id="onlyInStock" checked="@f.OnlyInStock" />
-                <label class="form-check-label" for="onlyInStock">Только в наличии</label>
+                <label class="form-check-label" for="onlyInStock">@Tr("Только в наличии")</label>
             </div>
 
-            <button class="btn btn-primary w-100 mb-2" type="submit"><i class="bi bi-funnel me-1"></i> Применить</button>
-            <a class="btn btn-outline-secondary w-100" href="@formAction">Сбросить</a>
+            <button class="btn btn-primary w-100 mb-2" type="submit"><i class="bi bi-funnel me-1"></i> @Tr("Применить")</button>
+            <a class="btn btn-outline-secondary w-100" href="@formAction">@Tr("Сбросить")</a>
         </form>
     </aside>
 
@@ -68,7 +68,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <div>
                 <h1 class="h4 mb-0">@Model.Title</h1>
-                <small class="text-muted">Найдено товаров: @Model.Result.TotalCount</small>
+                <small class="text-muted">@Tr("Найдено товаров: {0}", Model.Result.TotalCount)</small>
             </div>
             <form method="get" action="@formAction" class="d-flex align-items-center gap-2">
                 @foreach (var key in Context.Request.Query.Keys.Where(k => k is not "sort" and not "page"))
@@ -78,12 +78,12 @@
                         <input type="hidden" name="@key" value="@value" />
                     }
                 }
-                <label class="small text-muted text-nowrap" for="sort">Сортировка:</label>
+                <label class="small text-muted text-nowrap" for="sort">@Tr("Сортировка:")</label>
                 <select class="form-select form-select-sm" id="sort" name="sort" data-submit-on-change>
-                    <option value="0" selected="@(f.Sort == ProductSort.Newest)">Сначала новые</option>
-                    <option value="1" selected="@(f.Sort == ProductSort.PriceAsc)">Сначала дешёвые</option>
-                    <option value="2" selected="@(f.Sort == ProductSort.PriceDesc)">Сначала дорогие</option>
-                    <option value="3" selected="@(f.Sort == ProductSort.NameAsc)">По названию</option>
+                    <option value="0" selected="@(f.Sort == ProductSort.Newest)">@Tr("Сначала новые")</option>
+                    <option value="1" selected="@(f.Sort == ProductSort.PriceAsc)">@Tr("Сначала дешёвые")</option>
+                    <option value="2" selected="@(f.Sort == ProductSort.PriceDesc)">@Tr("Сначала дорогие")</option>
+                    <option value="3" selected="@(f.Sort == ProductSort.NameAsc)">@Tr("По названию")</option>
                 </select>
             </form>
         </div>
@@ -92,9 +92,9 @@
         {
             <div class="tt-panel text-center py-5">
                 <i class="bi bi-search display-4 text-muted"></i>
-                <h2 class="h5 mt-3">Ничего не найдено</h2>
-                <p class="text-muted">Попробуйте изменить условия поиска или сбросить фильтры.</p>
-                <a class="btn btn-primary" href="/catalog">Весь каталог</a>
+                <h2 class="h5 mt-3">@Tr("Ничего не найдено")</h2>
+                <p class="text-muted">@Tr("Попробуйте изменить условия поиска или сбросить фильтры.")</p>
+                <a class="btn btn-primary" href="/catalog">@Tr("Весь каталог")</a>
             </div>
         }
         else

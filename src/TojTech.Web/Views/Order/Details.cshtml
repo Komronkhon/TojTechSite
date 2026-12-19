@@ -1,20 +1,20 @@
 @using TojTech.Web.Services
 @model Order
 @{
-    ViewData["Title"] = $"Заказ {Model.Number}";
+    ViewData["Title"] = Tr("Заказ {0}", Model.Number);
 }
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="My">Мои заказы</a></li>
+        <li class="breadcrumb-item"><a asp-action="My">@Tr("Мои заказы")</a></li>
         <li class="breadcrumb-item active">@Model.Number</li>
     </ol>
 </nav>
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="h3 mb-0">Заказ @Model.Number <span class="badge tt-status tt-status-@Model.Status fs-6 align-middle">@Model.Status.GetDisplayName()</span></h1>
+    <h1 class="h3 mb-0">@Tr("Заказ {0}", Model.Number) <span class="badge tt-status tt-status-@Model.Status fs-6 align-middle">@Model.Status.GetDisplayName()</span></h1>
     @if (OrderWorkflow.CustomerCanCancel(Model.Status))
     {
-        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" data-confirm="Отменить заказ @Model.Number?">
-            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-circle me-1"></i> Отменить заказ</button>
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" data-confirm="@Tr("Отменить заказ {0}?", Model.Number)">
+            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-circle me-1"></i> @Tr("Отменить заказ")</button>
         </form>
     }
 </div>
@@ -22,13 +22,13 @@
     <div class="col-lg-8"><partial name="_OrderItems" model="Model" /></div>
     <div class="col-lg-4">
         <div class="tt-panel">
-            <h2 class="h6 text-muted">Дата</h2><p>@Model.CreatedAt.ToLocalTj().ToString("dd.MM.yyyy HH:mm")</p>
-            <h2 class="h6 text-muted">Получатель</h2><p>@Model.CustomerName<br />@Model.Phone</p>
-            <h2 class="h6 text-muted">Адрес</h2><p>г. @Model.City, @Model.Address</p>
-            <h2 class="h6 text-muted">Оплата</h2><p>@Model.PaymentMethod.GetDisplayName()</p>
+            <h2 class="h6 text-muted">@Tr("Дата")</h2><p>@Model.CreatedAt.ToLocalTj().ToString("dd.MM.yyyy HH:mm")</p>
+            <h2 class="h6 text-muted">@Tr("Получатель")</h2><p>@Model.CustomerName<br />@Model.Phone</p>
+            <h2 class="h6 text-muted">@Tr("Адрес")</h2><p>@Tr("г. {0}", TrContent(Model.City)), @Model.Address</p>
+            <h2 class="h6 text-muted">@Tr("Оплата")</h2><p>@Model.PaymentMethod.GetDisplayName()</p>
             @if (!string.IsNullOrEmpty(Model.Comment))
             {
-                <h2 class="h6 text-muted">Комментарий</h2><p class="mb-0">@Model.Comment</p>
+                <h2 class="h6 text-muted">@Tr("Комментарий")</h2><p class="mb-0">@Model.Comment</p>
             }
         </div>
     </div>

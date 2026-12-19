@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Services;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Controllers;
 
@@ -19,7 +20,7 @@ public class CartController : Controller
     {
         var error = await _cart.AddAsync(productId, quantity);
         if (error is null)
-            TempData["Success"] = "Товар добавлен в корзину.";
+            TempData["Success"] = Tr("Товар добавлен в корзину.");
         else
             TempData["Error"] = error;
 
@@ -37,7 +38,7 @@ public class CartController : Controller
     public IActionResult Remove(int productId)
     {
         _cart.Remove(productId);
-        TempData["Success"] = "Товар удалён из корзины.";
+        TempData["Success"] = Tr("Товар удалён из корзины.");
         return RedirectToAction(nameof(Index));
     }
 

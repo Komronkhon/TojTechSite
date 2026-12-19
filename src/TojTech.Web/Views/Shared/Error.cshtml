@@ -1,13 +1,13 @@
 @{
-    ViewData["Title"] = "Ошибка";
+    ViewData["Title"] = Tr("Ошибка");
 }
 <div class="text-center py-5">
     <i class="bi bi-emoji-frown display-1 text-primary"></i>
-    <h1 class="mt-3">Что-то пошло не так</h1>
-    <p class="text-muted">При обработке запроса произошла ошибка. Попробуйте обновить страницу позже.</p>
+    <h1 class="mt-3">@Tr("Что-то пошло не так")</h1>
+    <p class="text-muted">@Tr("При обработке запроса произошла ошибка. Попробуйте обновить страницу позже.")</p>
     @if (ViewData["RequestId"] is string id)
     {
-        <p class="small text-muted">Код запроса: <code>@id</code></p>
+        <p class="small text-muted">@Tr("Код запроса:") <code>@id</code></p>
     }
-    <a class="btn btn-primary" href="/">На главную</a>
+    <a class="btn btn-primary" href="/">@Tr("На главную")</a>
 </div>

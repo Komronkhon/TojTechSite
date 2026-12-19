@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using TojTech.Web.Common;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Services;
 
@@ -31,11 +32,11 @@ public class DirectoryService : IDirectoryService
     {
         var slug = form.Slug.Trim().ToLowerInvariant();
         if (!Regex.IsMatch(slug, "^[a-z0-9-]+$"))
-            return ServiceResult.Failure("Адрес (slug) может содержать только латинские буквы, цифры и дефис.");
+            return ServiceResult.Failure(Tr("Адрес (slug) может содержать только латинские буквы, цифры и дефис."));
 
         int? exceptId = form.Id == 0 ? null : form.Id;
         if (await _categories.SlugExistsAsync(slug, exceptId))
-            return ServiceResult.Failure("Категория с таким адресом уже существует.");
+            return ServiceResult.Failure(Tr("Категория с таким адресом уже существует."));
 
         Category category;
         if (form.Id == 0)
@@ -46,7 +47,7 @@ public class DirectoryService : IDirectoryService
         else
         {
             category = await _categories.GetByIdAsync(form.Id)
-                       ?? throw new KeyNotFoundException("Категория не найдена.");
+                       ?? throw new KeyNotFoundException(Tr("Категория не найдена."));
         }
 
         category.Name = form.Name.Trim();
@@ -62,9 +63,9 @@ public class DirectoryService : IDirectoryService
     {
         var category = await _categories.GetByIdAsync(id);
         if (category is null)
-            return ServiceResult.Failure("Категория не найдена.");
+            return ServiceResult.Failure(Tr("Категория не найдена."));
         if (await _categories.HasProductsAsync(id))
-            return ServiceResult.Failure("В категории есть товары. Сначала перенесите или удалите их.");
+            return ServiceResult.Failure(Tr("В категории есть товары. Сначала перенесите или удалите их."));
 
         _categories.Remove(category);
         await _unitOfWork.SaveChangesAsync();
@@ -82,7 +83,7 @@ public class DirectoryService : IDirectoryService
         var name = form.Name.Trim();
         int? exceptId = form.Id == 0 ? null : form.Id;
         if (await _brands.NameExistsAsync(name, exceptId))
-            return ServiceResult.Failure("Бренд с таким названием уже существует.");
+            return ServiceResult.Failure(Tr("Бренд с таким названием уже существует."));
 
         Brand brand;
         if (form.Id == 0)
@@ -93,7 +94,7 @@ public class DirectoryService : IDirectoryService
         else
         {
             brand = await _brands.GetByIdAsync(form.Id)
-                    ?? throw new KeyNotFoundException("Бренд не найден.");
+                    ?? throw new KeyNotFoundException(Tr("Бренд не найден."));
         }
 
         brand.Name = name;
@@ -107,9 +108,9 @@ public class DirectoryService : IDirectoryService
     {
         var brand = await _brands.GetByIdAsync(id);
         if (brand is null)
-            return ServiceResult.Failure("Бренд не найден.");
+            return ServiceResult.Failure(Tr("Бренд не найден."));
         if (await _brands.HasProductsAsync(id))
-            return ServiceResult.Failure("У бренда есть товары. Сначала перенесите или удалите их.");
+            return ServiceResult.Failure(Tr("У бренда есть товары. Сначала перенесите или удалите их."));
 
         _brands.Remove(brand);
         await _unitOfWork.SaveChangesAsync();

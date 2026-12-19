@@ -1,0 +1,31 @@
+@model List<PhotoCredit>
+@{
+    ViewData["Title"] = Tr("Авторы фотографий");
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">@Tr("Главная")</a></li>
+        <li class="breadcrumb-item"><a href="/about">@Tr("Доставка и оплата")</a></li>
+        <li class="breadcrumb-item active">@Tr("Авторы фотографий")</li>
+    </ol>
+</nav>
+<h1 class="h3 mb-2">@Tr("Авторы фотографий")</h1>
+<p class="text-muted mb-4">@Tr("Фотографии товаров взяты с Wikimedia Commons и распространяются по свободным лицензиям. Спасибо их авторам!")</p>
+<div class="tt-panel p-0">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th></th><th>@Tr("Автор")</th><th>@Tr("Лицензия")</th><th>@Tr("Источник")</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td style="width:72px"><img src="/images/products/@c.File" alt="" width="56" height="56" style="object-fit:cover;border-radius:8px" loading="lazy" /></td>
+                        <td>@c.Author</td>
+                        <td class="text-nowrap">@c.License</td>
+                        <td><a href="@c.Source" target="_blank" rel="noopener">Wikimedia Commons</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

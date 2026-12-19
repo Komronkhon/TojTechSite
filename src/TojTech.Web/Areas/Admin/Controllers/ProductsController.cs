@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Common;
 using TojTech.Web.Services;
 using TojTech.Web.ViewModels;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Areas.Admin.Controllers;
 
@@ -34,7 +35,7 @@ public class ProductsController : AdminControllerBase
             var result = await _products.CreateAsync(model);
             if (result.Succeeded)
             {
-                TempData["Success"] = $"Товар «{result.Value!.Name}» добавлен.";
+                TempData["Success"] = Tr("Товар «{0}» добавлен.", result.Value!.Name);
                 return RedirectToAction(nameof(Index));
             }
             AddErrors(result);
@@ -59,7 +60,7 @@ public class ProductsController : AdminControllerBase
             var result = await _products.UpdateAsync(model);
             if (result.Succeeded)
             {
-                TempData["Success"] = $"Товар «{model.Name}» сохранён.";
+                TempData["Success"] = Tr("Товар «{0}» сохранён.", model.Name);
                 return RedirectToAction(nameof(Index));
             }
             AddErrors(result);

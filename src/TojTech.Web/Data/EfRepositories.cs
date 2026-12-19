@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TojTech.Web.Common;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.Data;
 
@@ -220,7 +221,7 @@ public class EfUnitOfWork : IUnitOfWork
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            throw new ConcurrencyException("Данные были изменены другим пользователем. Повторите действие.", ex);
+            throw new ConcurrencyException(Tr("Данные были изменены другим пользователем. Повторите действие."), ex);
         }
     }
 }

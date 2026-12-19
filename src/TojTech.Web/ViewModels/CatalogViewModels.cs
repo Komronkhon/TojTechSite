@@ -1,5 +1,6 @@
 using TojTech.Web.Common;
 using TojTech.Web.Models;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.ViewModels;
 
@@ -23,8 +24,8 @@ public class CatalogViewModel
     public Category? CurrentCategory { get; init; }
 
     public string Title =>
-        CurrentCategory?.Name
-        ?? (Filter.Search is not null ? $"Результаты поиска: «{Filter.Search}»" : "Каталог техники");
+        (CurrentCategory is null ? null : TojTech.Web.Localization.Translator.TrContent(CurrentCategory.Name))
+        ?? (Filter.Search is not null ? TojTech.Web.Localization.Translator.Tr("Результаты поиска: «{0}»", Filter.Search) : TojTech.Web.Localization.Translator.Tr("Каталог техники"));
 }
 
 /// <summary>Данные карточки товара.</summary>
