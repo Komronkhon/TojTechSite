@@ -10,7 +10,6 @@ namespace TojTech.Web.Services;
 public class LocalImageStorage : IImageStorage
 {
     private const long MaxBytes = 2 * 1024 * 1024;
-    private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
 
     private readonly IWebHostEnvironment _environment;
 
@@ -25,8 +24,9 @@ public class LocalImageStorage : IImageStorage
         if (file.Length > MaxBytes)
             return ServiceResult<string>.Failure(Tr("Размер изображения не должен превышать 2 МБ."));
 
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (!AllowedExtensions.Contains(extension))
+        // Расширение определяем по содержимому: имя файла легко подделать
+        var extension = await DetectExtensionAsync(file);
+        if (extension is null)
             return ServiceResult<string>.Failure(Tr("Допустимы только файлы JPG, PNG и WEBP."));
 
         Directory.CreateDirectory(UploadsFolder);
@@ -39,6 +39,20 @@ public class LocalImageStorage : IImageStorage
         }
 
         return ServiceResult<string>.Success($"/uploads/{fileName}");
+    }
+
+    /// <summary>Узнаёт формат по первым байтам файла; null — это не JPG, PNG или WEBP.</summary>
+    private static async Task<string?> DetectExtensionAsync(IFormFile file)
+    {
+        var head = new byte[12];
+        await using var stream = file.OpenReadStream();
+        var read = await stream.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false);
+        if (read < head.Length) return null;
+
+        if (head.AsSpan().StartsWith(new byte[] { 0xFF, 0xD8, 0xFF })) return ".jpg";
+        if (head.AsSpan().StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A })) return ".png";
+        if (head.AsSpan(0, 4).SequenceEqual("RIFF"u8) && head.AsSpan(8, 4).SequenceEqual("WEBP"u8)) return ".webp";
+        return null;
     }
 
     public void Delete(string? url)

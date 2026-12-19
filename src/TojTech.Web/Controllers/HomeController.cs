@@ -47,7 +47,7 @@ public class HomeController : Controller
         return View();
     }
 
-    [Route("status/{code:int}")]
+    [Route("status/{code:int:range(400,599)}")]
     public IActionResult Status(int code)
     {
         Response.StatusCode = code;

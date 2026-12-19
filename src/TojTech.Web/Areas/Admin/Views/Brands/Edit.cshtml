@@ -13,7 +13,11 @@
     <div class="mb-3">
         <label asp-for="Country" class="form-label">@Tr("Страна")</label>
         <input asp-for="Country" class="form-control" />
+        <span asp-validation-for="Country" class="text-danger small"></span>
     </div>
     <button class="btn btn-primary" type="submit">@Tr("Сохранить")</button>
     <a class="btn btn-outline-secondary" asp-action="Index">@Tr("Отмена")</a>
 </form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

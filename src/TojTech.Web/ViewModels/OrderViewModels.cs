@@ -1,20 +1,24 @@
 using System.ComponentModel.DataAnnotations;
 using TojTech.Web.Common;
 using TojTech.Web.Models;
+using static TojTech.Web.Localization.Translator;
 
 namespace TojTech.Web.ViewModels;
 
 /// <summary>Форма оформления заказа.</summary>
-public class CheckoutViewModel
+public class CheckoutViewModel : IValidatableObject
 {
     [Display(Name = "Имя и фамилия")]
     [Required(ErrorMessage = "Укажите имя получателя")]
     [StringLength(150, MinimumLength = 2, ErrorMessage = "Имя должно содержать от 2 до 150 символов")]
+    [RegularExpression(InputRules.PersonName, ErrorMessage = "Имя может содержать только буквы, пробел, дефис и апостроф")]
     public string CustomerName { get; set; } = string.Empty;
 
     [Display(Name = "Телефон")]
     [Required(ErrorMessage = "Укажите номер телефона")]
-    [RegularExpression(@"^\+?[0-9\s\-()]{9,20}$", ErrorMessage = "Введите номер в формате +992 XX XXX XX XX")]
+    [StringLength(30, ErrorMessage = "Введите номер в формате +992 XX XXX XX XX")]
+    [RegularExpression(InputRules.Phone, ErrorMessage = "Введите номер в формате +992 XX XXX XX XX")]
+    [DataType(DataType.PhoneNumber)]
     public string Phone { get; set; } = string.Empty;
 
     [Display(Name = "Город")]
@@ -25,13 +29,15 @@ public class CheckoutViewModel
     [Display(Name = "Адрес доставки")]
     [Required(ErrorMessage = "Укажите адрес доставки")]
     [StringLength(300, MinimumLength = 5, ErrorMessage = "Адрес должен содержать от 5 до 300 символов")]
+    [RegularExpression(InputRules.Address, ErrorMessage = "Укажите улицу и дом, например: ул. Ленина, 25")]
     public string Address { get; set; } = string.Empty;
 
     [Display(Name = "Комментарий к заказу")]
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "Комментарий не должен быть длиннее 500 символов")]
     public string? Comment { get; set; }
 
     [Display(Name = "Способ оплаты")]
+    [EnumDataType(typeof(PaymentMethod), ErrorMessage = "Выберите способ оплаты")]
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.CashOnDelivery;
 
     /// <summary>Содержимое корзины для правой колонки (не приходит из формы).</summary>
@@ -39,6 +45,13 @@ public class CheckoutViewModel
 
     public static readonly string[] Cities =
         { "Худжанд", "Душанбе", "Бохтар", "Куляб", "Истаравшан", "Пенджикент", "Исфара", "Канибадам", "Турсунзаде", "Хорог" };
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext context)
+    {
+        // Список в форме можно подменить, поэтому город сверяется и на сервере
+        if (!Cities.Contains(City))
+            yield return new ValidationResult(Tr("Выберите город из списка"), new[] { nameof(City) });
+    }
 }
 
 /// <summary>Список заказов для админ-панели.</summary>

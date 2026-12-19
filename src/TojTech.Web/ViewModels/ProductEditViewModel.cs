@@ -10,20 +10,20 @@ public class ProductEditViewModel
 
     [Display(Name = "Название на русском")]
     [Required(ErrorMessage = "Введите название товара на русском языке")]
-    [StringLength(200)]
+    [StringLength(200, ErrorMessage = "Название не должно быть длиннее 200 символов")]
     public string Name { get; set; } = string.Empty;
 
     [Display(Name = "Название на английском")]
-    [StringLength(200)]
+    [StringLength(200, ErrorMessage = "Название не должно быть длиннее 200 символов")]
     public string? NameEn { get; set; }
 
     [Display(Name = "Название на таджикском")]
-    [StringLength(200)]
+    [StringLength(200, ErrorMessage = "Название не должно быть длиннее 200 символов")]
     public string? NameTg { get; set; }
 
     [Display(Name = "Артикул")]
     [Required(ErrorMessage = "Введите артикул")]
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "Артикул не должен быть длиннее 50 символов")]
     [RegularExpression(@"^[A-Za-z0-9\-]+$", ErrorMessage = "Только латинские буквы, цифры и дефис")]
     public string Sku { get; set; } = string.Empty;
 
@@ -40,7 +40,7 @@ public class ProductEditViewModel
     public decimal Price { get; set; }
 
     [Display(Name = "Старая цена, смн")]
-    [Range(0, 10_000_000)]
+    [Range(0, 10_000_000, ErrorMessage = "Старая цена не может быть отрицательной")]
     public decimal? OldPrice { get; set; }
 
     [Display(Name = "Остаток на складе, шт.")]
@@ -48,11 +48,11 @@ public class ProductEditViewModel
     public int Stock { get; set; }
 
     [Display(Name = "Описание")]
-    [StringLength(4000)]
+    [StringLength(4000, ErrorMessage = "Текст не должен быть длиннее 4000 символов")]
     public string? Description { get; set; }
 
     [Display(Name = "Характеристики (каждая с новой строки: «Название: значение»)")]
-    [StringLength(4000)]
+    [StringLength(4000, ErrorMessage = "Текст не должен быть длиннее 4000 символов")]
     public string? Specifications { get; set; }
 
     [Display(Name = "Показывать на главной")]

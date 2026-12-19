@@ -18,11 +18,16 @@
     <div class="mb-3">
         <label asp-for="Icon" class="form-label">@Tr("Иконка Bootstrap Icons (например") <code>bi-phone</code>)</label>
         <input asp-for="Icon" class="form-control" />
+        <span asp-validation-for="Icon" class="text-danger small"></span>
     </div>
     <div class="mb-3">
         <label asp-for="Description" class="form-label">@Tr("Описание")</label>
         <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
     </div>
     <button class="btn btn-primary" type="submit">@Tr("Сохранить")</button>
     <a class="btn btn-outline-secondary" asp-action="Index">@Tr("Отмена")</a>
 </form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

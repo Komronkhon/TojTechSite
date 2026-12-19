@@ -223,5 +223,10 @@ public class EfUnitOfWork : IUnitOfWork
         {
             throw new ConcurrencyException(Tr("Данные были изменены другим пользователем. Повторите действие."), ex);
         }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+        {
+            // Два одинаковых запроса пришли одновременно: второй отклонил уникальный индекс
+            throw new DuplicateException(Tr("Такая запись уже существует."), ex);
+        }
     }
 }

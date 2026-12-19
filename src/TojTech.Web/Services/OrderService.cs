@@ -61,7 +61,7 @@ public class OrderService : IOrderService
         {
             UserId = userId,
             CustomerName = form.CustomerName.Trim(),
-            Phone = form.Phone.Trim(),
+            Phone = InputRules.NormalizePhone(form.Phone),
             City = form.City.Trim(),
             Address = form.Address.Trim(),
             Comment = string.IsNullOrWhiteSpace(form.Comment) ? null : form.Comment.Trim(),
@@ -127,7 +127,7 @@ public class OrderService : IOrderService
 
     public async Task<AdminOrdersViewModel> GetAdminListAsync(OrderStatus? status, int page)
     {
-        if (page < 1) page = 1;
+        page = Math.Clamp(page, 1, ProductFilter.MaxPage);
         var counts = new Dictionary<OrderStatus, int>();
         foreach (var s in Enum.GetValues<OrderStatus>())
             counts[s] = await _orders.CountAsync(s);

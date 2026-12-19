@@ -12,6 +12,7 @@ using TojTech.Web.Localization;
 using Microsoft.Extensions.Localization;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
+using TojTech.Web.Security;
 using TojTech.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,10 +22,30 @@ var builder = WebApplication.CreateBuilder(args);
 // из атрибутов [Display], [Required] и т. п. переводятся через тот же словарь
 Translator.Load(Path.Combine(AppContext.BaseDirectory, "Localization"));
 builder.Services.AddSingleton<IStringLocalizerFactory, TranslatorStringLocalizerFactory>();
-builder.Services.AddControllersWithViews()
+builder.Services.AddControllersWithViews(options =>
+    {
+        // Сообщения о неверных числах и пустых значениях — на языке сайта, а не на английском
+        options.ModelMetadataDetailsProviders.Add(new RequiredMessageProvider());
+        var messages = options.ModelBindingMessageProvider;
+        messages.SetValueMustNotBeNullAccessor(_ => Translator.Tr("Заполните это поле"));
+        messages.SetMissingBindRequiredValueAccessor(_ => Translator.Tr("Заполните это поле"));
+        messages.SetValueMustBeANumberAccessor(_ => Translator.Tr("Введите число"));
+        messages.SetAttemptedValueIsInvalidAccessor((_, _) => Translator.Tr("Недопустимое значение"));
+        messages.SetValueIsInvalidAccessor(_ => Translator.Tr("Недопустимое значение"));
+        messages.SetUnknownValueIsInvalidAccessor(_ => Translator.Tr("Недопустимое значение"));
+    })
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(type));
 builder.Services.Configure<ShopSettings>(builder.Configuration.GetSection(ShopSettings.SectionName));
+
+// ---------- Защита: лимиты запросов, подбор пароля, размер запроса ----------
+builder.ConfigureLimits();
+builder.Services.AddSiteSecurity(builder.Configuration);
+builder.Services.AddAntiforgery(options =>
+{
+    options.SuppressXFrameOptionsHeader = true; // заголовок ставит UseSecurityHeaders
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
 
 // ---------- 2. Доступ к данным: EF Core + PostgreSQL, репозитории, Unit of Work ----------
 builder.Services.AddDataAccess(builder.Configuration);
@@ -49,6 +70,7 @@ builder.Services.AddSession(options =>
     options.Cookie.Name = "TojTech.Session";
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 });
 
 // ---------- 5. Аутентификация по cookie и роли ----------
@@ -63,13 +85,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.SlidingExpiration = true;
         options.ExpireTimeSpan = TimeSpan.FromDays(14);
 
-        // При каждом запросе проверяем, что пользователь всё ещё существует и не заблокирован
+        // При каждом запросе проверяем, что пользователь существует, не заблокирован и не менял пароль
         options.Events.OnValidatePrincipal = async context =>
         {
             var idValue = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
             var users = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
             var user = int.TryParse(idValue, out var id) ? await users.GetByIdAsync(id) : null;
-            if (user is null || user.IsBlocked)
+            if (user is null || user.IsBlocked ||
+                context.Principal!.FindFirstValue(AccountService.StampClaim) != AccountService.GetStamp(user))
             {
                 context.RejectPrincipal();
                 await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -99,6 +122,7 @@ var app = builder.Build();
 
 // ---------- Конвейер обработки запроса (middleware) ----------
 app.UseForwardedHeaders();
+app.UseSecurityHeaders();
 
 // Русская культура, но с точкой в дробных числах — так браузер отправляет значения полей type="number"
 var russian = (CultureInfo)new CultureInfo("ru-RU").Clone();
@@ -136,6 +160,8 @@ app.UseStaticFiles(new StaticFileOptions
         context.Context.Response.Headers.CacheControl = "public,max-age=604800"
 });
 app.UseRouting();
+app.UseRateLimiter();
+app.UseInputGuard();
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();

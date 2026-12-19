@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using TojTech.Web.Common;
 using TojTech.Web.Models;
@@ -38,14 +40,21 @@ public class AccountService : IAccountService
         {
             FullName = form.FullName.Trim(),
             Email = email,
-            Phone = string.IsNullOrWhiteSpace(form.Phone) ? null : form.Phone.Trim(),
+            Phone = InputRules.NormalizePhone(form.Phone),
             Role = UserRole.Customer,
             CreatedAt = DateTime.UtcNow
         };
         user.PasswordHash = _hasher.HashPassword(user, form.Password);
 
         _users.Add(user);
-        await _unitOfWork.SaveChangesAsync();
+        try
+        {
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch (DuplicateException)
+        {
+            return ServiceResult<User>.Failure(Tr("Пользователь с таким e-mail уже зарегистрирован."));
+        }
         return ServiceResult<User>.Success(user);
     }
 
@@ -57,7 +66,12 @@ public class AccountService : IAccountService
         // чтобы по ответу нельзя было подобрать список зарегистрированных адресов.
         var invalid = Tr("Неверный e-mail или пароль.");
         if (user is null)
+        {
+            // Тратим столько же времени, сколько на настоящую проверку: иначе по скорости
+            // ответа можно узнать, какие адреса зарегистрированы
+            _hasher.VerifyHashedPassword(new User(), DummyHash, password);
             return ServiceResult<User>.Failure(invalid);
+        }
 
         var check = _hasher.VerifyHashedPassword(user, user.PasswordHash, password);
         if (check == PasswordVerificationResult.Failed)
@@ -75,6 +89,29 @@ public class AccountService : IAccountService
         return ServiceResult<User>.Success(user);
     }
 
+    private static readonly string DummyHash =
+        new PasswordHasher<User>().HashPassword(new User(), Guid.NewGuid().ToString());
+
+    /// <summary>Меняет пароль; все прежние входы в эту учётную запись перестают действовать.</summary>
+    public async Task<ServiceResult<User>> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+    {
+        var user = await _users.GetByIdAsync(userId);
+        if (user is null)
+            return ServiceResult<User>.Failure(Tr("Пользователь не найден."));
+        if (_hasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword) == PasswordVerificationResult.Failed)
+            return ServiceResult<User>.Failure(Tr("Текущий пароль введён неверно."));
+
+        user.PasswordHash = _hasher.HashPassword(user, newPassword);
+        await _unitOfWork.SaveChangesAsync();
+        return ServiceResult<User>.Success(user);
+    }
+
+    public const string StampClaim = "tojtech:stamp";
+
+    /// <summary>Отпечаток пароля в cookie: после смены пароля старые cookie не подходят.</summary>
+    public static string GetStamp(User user) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(user.PasswordHash)))[..24];
+
     /// <summary>Набор утверждений (claims), который будет записан в cookie аутентификации.</summary>
     public ClaimsPrincipal CreatePrincipal(User user)
     {
@@ -83,7 +120,8 @@ public class AccountService : IAccountService
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.FullName),
             new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Role, user.Role.ToString())
+            new(ClaimTypes.Role, user.Role.ToString()),
+            new(StampClaim, GetStamp(user))
         };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         return new ClaimsPrincipal(identity);

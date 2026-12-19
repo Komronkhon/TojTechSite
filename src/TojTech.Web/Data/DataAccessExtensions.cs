@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TojTech.Web.Common;
 using TojTech.Web.Localization;
 using TojTech.Web.Models;
 using TojTech.Web.Repositories;
@@ -166,13 +167,19 @@ public static class DataAccessExtensions
 
         if (!await db.Users.AnyAsync(u => u.Role == UserRole.Admin))
         {
+            // Стандартный пароль лежит в открытом репозитории: на рабочем сайте он недопустим
+            var adminPassword = config["Admin:Password"];
+            if (!app.Environment.IsDevelopment() && InputRules.IsWeakPassword(adminPassword))
+                throw new InvalidOperationException(
+                    "Задайте надёжный пароль администратора в переменной Admin__Password (не меньше 8 символов, не из списка частых).");
+
             var admin = new User
             {
                 FullName = "Администратор TojTech",
                 Email = (config["Admin:Email"] ?? "admin@tojtech.tj").ToLowerInvariant(),
                 Role = UserRole.Admin
             };
-            admin.PasswordHash = hasher.HashPassword(admin, config["Admin:Password"] ?? "Admin123!");
+            admin.PasswordHash = hasher.HashPassword(admin, adminPassword ?? "Admin123!");
             db.Users.Add(admin);
             await db.SaveChangesAsync();
             logger.LogInformation("Создан администратор {Email}", admin.Email);

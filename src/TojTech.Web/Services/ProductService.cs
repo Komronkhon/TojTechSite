@@ -133,7 +133,15 @@ public class ProductService : IProductService
         }
 
         _products.Add(product);
-        await _unitOfWork.SaveChangesAsync();
+        try
+        {
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch (DuplicateException)
+        {
+            _images.Delete(product.ImageUrl);
+            return ServiceResult<Product>.Failure(Tr("Товар с таким артикулом уже существует."));
+        }
         return ServiceResult<Product>.Success(product);
     }
 
@@ -165,7 +173,7 @@ public class ProductService : IProductService
         {
             await _unitOfWork.SaveChangesAsync();
         }
-        catch (ConcurrencyException ex)
+        catch (Exception ex) when (ex is ConcurrencyException or DuplicateException)
         {
             return ServiceResult.Failure(ex.Message);
         }

@@ -26,6 +26,7 @@
         <div class="mb-3">
             <label asp-for="Password" class="form-label"></label>
             <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <div class="form-text">@Tr("Не меньше 8 символов, с буквами и цифрами")</div>
             <span asp-validation-for="Password" class="text-danger small"></span>
         </div>
         <div class="mb-3">

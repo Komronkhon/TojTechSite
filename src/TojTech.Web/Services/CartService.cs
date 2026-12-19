@@ -58,8 +58,8 @@ public class CartService : ICartService
     /// <summary>Добавляет товар. Возвращает текст ошибки или null при успехе.</summary>
     public async Task<string?> AddAsync(int productId, int quantity)
     {
-        if (quantity < 1)
-            quantity = 1;
+        // Верхняя граница нужна и от переполнения: 1 + 2 147 483 647 даёт отрицательное число
+        quantity = Math.Clamp(quantity, 1, _settings.MaxQuantityPerItem);
 
         var product = await _products.GetByIdAsync(productId);
         if (product is null || !product.IsActive)

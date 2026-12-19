@@ -46,8 +46,10 @@ public class DirectoryService : IDirectoryService
         }
         else
         {
-            category = await _categories.GetByIdAsync(form.Id)
-                       ?? throw new KeyNotFoundException(Tr("Категория не найдена."));
+            var existing = await _categories.GetByIdAsync(form.Id);
+            if (existing is null)
+                return ServiceResult.Failure(Tr("Категория не найдена."));
+            category = existing;
         }
 
         category.Name = form.Name.Trim();
@@ -55,7 +57,14 @@ public class DirectoryService : IDirectoryService
         category.Description = form.Description?.Trim();
         category.Icon = string.IsNullOrWhiteSpace(form.Icon) ? "bi-box" : form.Icon.Trim();
 
-        await _unitOfWork.SaveChangesAsync();
+        try
+        {
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch (DuplicateException ex)
+        {
+            return ServiceResult.Failure(ex.Message);
+        }
         return ServiceResult.Success();
     }
 
@@ -93,14 +102,23 @@ public class DirectoryService : IDirectoryService
         }
         else
         {
-            brand = await _brands.GetByIdAsync(form.Id)
-                    ?? throw new KeyNotFoundException(Tr("Бренд не найден."));
+            var existing = await _brands.GetByIdAsync(form.Id);
+            if (existing is null)
+                return ServiceResult.Failure(Tr("Бренд не найден."));
+            brand = existing;
         }
 
         brand.Name = name;
         brand.Country = form.Country?.Trim();
 
-        await _unitOfWork.SaveChangesAsync();
+        try
+        {
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch (DuplicateException ex)
+        {
+            return ServiceResult.Failure(ex.Message);
+        }
         return ServiceResult.Success();
     }
 

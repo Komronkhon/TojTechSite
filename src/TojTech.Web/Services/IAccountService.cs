@@ -14,4 +14,5 @@ public interface IAccountService
     Task<User?> GetByIdAsync(int userId);
     Task<List<User>> GetAllAsync();
     Task<ServiceResult> SetBlockedAsync(int userId, bool blocked, int currentAdminId);
+    Task<ServiceResult<User>> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
 }

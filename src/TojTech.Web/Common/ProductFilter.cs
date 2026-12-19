@@ -14,6 +14,10 @@ public class ProductFilter
 {
     public const int DefaultPageSize = 12;
 
+    /// <summary>Больше страниц не бывает; граница защищает от переполнения при расчёте OFFSET.</summary>
+    public const int MaxPage = 100_000;
+    private const int MaxSearchLength = 100;
+
     public string? Search { get; set; }
     public string? Category { get; set; }
     public List<int> BrandIds { get; set; } = new();
@@ -30,12 +34,15 @@ public class ProductFilter
     /// <summary>Приводит значения к допустимым границам.</summary>
     public void Normalize()
     {
-        if (Page < 1) Page = 1;
+        Page = Math.Clamp(Page, 1, MaxPage);
         if (PageSize is < 1 or > 100) PageSize = DefaultPageSize;
         if (MinPrice < 0) MinPrice = null;
         if (MaxPrice < 0) MaxPrice = null;
         if (MinPrice.HasValue && MaxPrice.HasValue && MinPrice > MaxPrice)
             (MinPrice, MaxPrice) = (MaxPrice, MinPrice);
         Search = string.IsNullOrWhiteSpace(Search) ? null : Search.Trim();
+        if (Search?.Length > MaxSearchLength) Search = Search[..MaxSearchLength];
+        BrandIds = BrandIds.Distinct().Take(100).ToList();
+        if (!Enum.IsDefined(Sort)) Sort = ProductSort.Newest;
     }
 }

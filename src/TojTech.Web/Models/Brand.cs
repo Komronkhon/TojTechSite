@@ -7,10 +7,11 @@ public class Brand
 {
     public int Id { get; set; }
 
-    [Required, StringLength(100)]
+    [Required(ErrorMessage = "Введите название")]
+    [StringLength(100, ErrorMessage = "Не больше 100 символов")]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(100)]
+    [StringLength(100, ErrorMessage = "Не больше 100 символов")]
     public string? Country { get; set; }
 
     public List<Product> Products { get; set; } = new();
