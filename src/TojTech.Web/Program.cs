@@ -14,6 +14,7 @@ using TojTech.Web.Models;
 using TojTech.Web.Repositories;
 using TojTech.Web.Security;
 using TojTech.Web.Services;
+using TojTech.Web.Services.Email;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +58,22 @@ builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddSingleton<FormTokens>();
+
+// ---------- Почта магазина: письмо покупателю после оформления заказа ----------
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection(EmailSettings.SectionName));
+builder.Services.AddSingleton<EmailQueue>();
+builder.Services.AddSingleton<OrderEmails>();
+builder.Services.AddHostedService<EmailBackgroundService>();
+builder.Services.AddHttpClient<BrevoEmailSender>(client => client.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddTransient<SmtpEmailSender>();
+builder.Services.AddTransient<FileEmailSender>();
+builder.Services.AddTransient<IEmailSender>(services =>
+    (services.GetRequiredService<Microsoft.Extensions.Options.IOptions<EmailSettings>>().Value.Provider ?? "").Trim().ToLowerInvariant() switch
+    {
+        "brevo" => services.GetRequiredService<BrevoEmailSender>(),
+        "smtp" => services.GetRequiredService<SmtpEmailSender>(),
+        _ => services.GetRequiredService<FileEmailSender>()
+    });
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IDirectoryService, DirectoryService>();

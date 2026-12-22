@@ -1,4 +1,6 @@
 @model Order
+@using System.Security.Claims
+@inject IOptions<TojTech.Web.Services.Email.EmailSettings> EmailOptions
 @{
     ViewData["Title"] = Tr("Заказ оформлен");
 }
@@ -7,6 +9,10 @@
     <h1 class="h3 mt-3">@Tr("Спасибо! Заказ оформлен")</h1>
     <p class="lead">@Tr("Номер заказа:") <b>@Model.Number</b></p>
     <p class="text-muted">@Html.Raw(Tr("Мы позвоним вам по номеру {0} для подтверждения. Сумма к оплате: {1} ({2}).", "<b>" + Html.Encode(Model.Phone) + "</b>", "<b>" + Html.Encode(Model.Total.ToSomoni()) + "</b>", Html.Encode(Model.PaymentMethod.GetDisplayName().ToLower())))</p>
+    @if (EmailOptions.Value.Enabled)
+    {
+        <p class="small text-muted">@Tr("Письмо со списком товаров отправлено на {0}.", User.FindFirstValue(System.Security.Claims.ClaimTypes.Email) ?? "")</p>
+    }
     <a class="btn btn-primary me-2" asp-action="Details" asp-route-id="@Model.Id">@Tr("Подробнее о заказе")</a>
     <a class="btn btn-outline-primary" href="/catalog">@Tr("Продолжить покупки")</a>
 </div>

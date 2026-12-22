@@ -1,9 +1,11 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TojTech.Web.Common;
 using TojTech.Web.Security;
 using TojTech.Web.Models;
 using TojTech.Web.Services;
+using TojTech.Web.Services.Email;
 using TojTech.Web.ViewModels;
 using static TojTech.Web.Localization.Translator;
 
@@ -18,13 +20,15 @@ public class OrderController : Controller
     private readonly IOrderService _orders;
     private readonly IAccountService _accounts;
     private readonly FormTokens _tokens;
+    private readonly OrderEmails _emails;
 
-    public OrderController(ICartService cart, IOrderService orders, IAccountService accounts, FormTokens tokens)
+    public OrderController(ICartService cart, IOrderService orders, IAccountService accounts, FormTokens tokens, OrderEmails emails)
     {
         _cart = cart;
         _orders = orders;
         _accounts = accounts;
         _tokens = tokens;
+        _emails = emails;
     }
 
     [HttpGet("checkout")]
@@ -82,7 +86,11 @@ public class OrderController : Controller
         }
 
         _cart.Clear();
-        return RedirectToAction(nameof(Success), new { id = result.Value!.Id });
+        var order = result.Value!;
+        // Письмо уходит на e-mail учётной записи покупателя; отправка идёт в фоне
+        var orderUrl = Url.Action(nameof(Details), "Order", new { id = order.Id }, Request.Scheme, Request.Host.Value) ?? "";
+        _emails.SendOrderPlaced(order, User.FindFirstValue(ClaimTypes.Email) ?? "", orderUrl);
+        return RedirectToAction(nameof(Success), new { id = order.Id });
     }
 
     /// <summary>Показывает форму снова с ошибками и актуальной корзиной.</summary>

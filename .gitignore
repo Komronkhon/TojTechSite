@@ -4,5 +4,6 @@ obj/
 *.user
 .env
 backups/
+src/TojTech.Web/App_Data/
 src/TojTech.Web/wwwroot/uploads/*
 !src/TojTech.Web/wwwroot/uploads/.gitkeep
